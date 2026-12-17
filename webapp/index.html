@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Korea Cosmetic | Yangiyer & Xovos</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    .out-of-stock-pill {
+      background: #ece8f3;
+      color: #827994;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: not-allowed;
+      white-space: nowrap;
+    }
+    .card.sold-out img { opacity: 0.65; }
+    .quiz-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #f3effa 0%, #e9e2f8 100%);
+      border: 1px solid #dfd4f5;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+      cursor: pointer;
+    }
+    .quiz-banner-title { font-size: 13.5px; font-weight: 700; color: #1e1b24; }
+    .quiz-banner-sub { font-size: 11.5px; color: #6e667d; margin-top: 2px; }
+    .quiz-banner-btn {
+      background: #1e1b24;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .quiz-group { margin-bottom: 14px; }
+    .quiz-label { display: block; font-size: 12.5px; font-weight: 700; color: #1e1b24; margin-bottom: 6px; }
+    .quiz-options { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quiz-chip {
+      border: 1px solid #dfd4f5;
+      background: #f8f5fc;
+      color: #4f485c;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quiz-chip.active {
+      background: #1e1b24;
+      color: #fff;
+      border-color: #1e1b24;
+    }
+    .quiz-results { margin-top: 12px; max-height: 240px; overflow-y: auto; }
+    .quiz-res-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px;
+      border: 1px solid #e9e2f8;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fcfbfe;
+    }
+    .quiz-res-info { display: flex; align-items: center; gap: 10px; }
+    .quiz-res-info img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: #f3effa; }
+    .quiz-res-name { font-size: 12.5px; font-weight: 700; color: #1e1b24; }
+    .quiz-res-meta { font-size: 11px; color: #726a80; }
+    .quiz-res-add {
+      background: #8b6ec4;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div>
+        <h1>Explore Products</h1>
+        <p class="subtitle">Korea Cosmetic • Yangiyer & Xovos</p>
+      </div>
+      <button id="cartBtn" class="icon-btn" aria-label="Savatcha">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span id="cartCount" class="badge">0</span>
+      </button>
+    </header>
+
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="Mahsulot yoki brend qidirish (COSRX, Anua...)" />
+    </div>
+
+    <div class="quiz-banner" id="openQuizBtn">
+      <div>
+        <div class="quiz-banner-title">✨ Menga mosini top</div>
+        <div class="quiz-banner-sub">3 ta oddiy savol bilan teringizga mos vositani tanlang</div>
+      </div>
+      <button class="quiz-banner-btn" type="button">Boshlash</button>
+    </div>
+
+    <nav class="categories" id="categories">
+      <button class="cat-btn active" data-cat="Barchasi">Barchasi</button>
+      <button class="cat-btn" data-cat="Toner">Toner</button>
+      <button class="cat-btn" data-cat="Serum">Serum</button>
+      <button class="cat-btn" data-cat="SPF">SPF</button>
+      <button class="cat-btn" data-cat="Krem">Krem</button>
+    </nav>
+
+    <div class="section-title">
+      <h2>Mashhur mahsulotlar</h2>
+      <span id="productCount">0 ta</span>
+    </div>
+
+    <main class="products-grid" id="productsGrid">
+      <p class="loading">Mahsulotlar yuklanmoqda...</p>
+    </main>
+  </div>
+
+  <!-- Floating Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navHome">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"></path>
+      </svg>
+      <span>Asosiy</span>
+    </button>
+    <button class="nav-item" id="navSearch">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+      </svg>
+      <span>Qidiruv</span>
+    </button>
+    <button class="nav-item" id="navCart">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+      <span>Savatcha</span>
+    </button>
+  </nav>
+
+  <!-- Quiz Modal -->
+  <div id="quizModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>✨ Menga mosini top</h2>
+        <button id="closeQuiz" class="close-btn">&times;</button>
+      </div>
+
+      <div class="quiz-group">
+        <span class="quiz-label">1. Teri turingiz qanday?</span>
+        <div class="quiz-options" data-group="skin">
+          <button type="button" class="quiz-chip active" data-val="Barchasi">Barchasi</button>
+          <button type="button" class="quiz-chip" data-val="Quruq">Quruq</button>
+          <button type="button" class="quiz-chip" data-val="Yog‘li">Yog‘li</button>
+          <button type="button" class="quiz-chip" data-val="Aralash">Aralash</button>
+          <button type="button" class="quiz-chip" data-val="Sezgir">Sezgir</button>
+        </div>
+      </div>
+
+      <div class="quiz-group">
+        <span class="quiz-label">2. Nima qidiryapsiz?</span>
+        <div class="quiz-options" data-group="cat">
+          <button type="button" class="quiz-chip active" data-val="Barchasi">Barchasi</button>
+          <button type="button" class="quiz-chip" data-val="Toner">Toner</button>
+          <button type="button" class="quiz-chip" data-val="Serum">Serum</button>
+          <button type="button" class="quiz-chip" data-val="SPF">SPF</button>
+          <button type="button" class="quiz-chip" data-val="Krem">Krem</button>
+        </div>
+      </div>
+
+      <div class="quiz-group">
+        <span class="quiz-label">3. Budjetingiz?</span>
+        <div class="quiz-options" data-group="price">
+          <button type="button" class="quiz-chip active" data-val="0">Farqi yo‘q</button>
+          <button type="button" class="quiz-chip" data-val="150000">150 minggacha</button>
+          <button type="button" class="quiz-chip" data-val="250000">250 minggacha</button>
+        </div>
+      </div>
+
+      <button type="button" id="runQuizBtn" class="primary-btn">Mos mahsulotlarni ko‘rsatish</button>
+      <div id="quizResults" class="quiz-results"></div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="detailBrand" style="font-size:15px; color:#768077;"></h2>
+        <button id="closeDetail" class="close-btn">&times;</button>
+      </div>
+      <div class="detail-img-wrap">
+        <img id="detailImg" src="" alt="" />
+      </div>
+      <h3 id="detailTitle" style="font-size:18px; font-weight:700;"></h3>
+      <p id="detailMeta" class="detail-meta"></p>
+      <p id="detailDesc" class="detail-desc"></p>
+
+      <div class="detail-qty-row" id="detailQtyRow">
+        <button id="detailMinus">−</button>
+        <span id="detailQty">01</span>
+        <button id="detailPlus">+</button>
+      </div>
+
+      <button id="detailAddBtn" class="primary-btn">Savatchaga qo‘shish</button>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Savatcha</h2>
+        <button id="closeCart" class="close-btn">&times;</button>
+      </div>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="cart-total">
+        <span>Jami:</span>
+        <strong id="cartTotal">0 so‘m</strong>
+      </div>
+      <form id="orderForm" class="order-form">
+        <input type="text" id="customerName" placeholder="Ismingiz" required />
+        <input type="tel" id="customerPhone" placeholder="Telefon (+998 90 ...)" required />
+        <select id="customerLocation" required>
+          <option value="Yangiyer">Yangiyer shahri</option>
+          <option value="Xovos">Xovos tumani</option>
+        </select>
+        <input type="text" id="customerAddress" placeholder="Mo‘ljal yoki ko‘cha, uy" />
+        <select id="paymentType" required>
+          <option value="Naqd">Naqd pul (olgan paytda)</option>
+          <option value="Karta (Click/Payme)">Karta orqali (Click / Payme)</option>
+        </select>
+        <button type="submit" class="submit-btn">Buyurtma berish</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    }
+
+    let allProducts = [];
+    let fullCatalog = [];
+    let cart = [];
+    let selectedProduct = null;
+    let detailQtyVal = 1;
+    let quizState = { skin: "Barchasi", cat: "Barchasi", price: 0 };
+
+    const productsGrid = document.getElementById("productsGrid");
+    const productCount = document.getElementById("productCount");
+    const cartCount = document.getElementById("cartCount");
+    const cartModal = document.getElementById("cartModal");
+    const detailModal = document.getElementById("detailModal");
+    const quizModal = document.getElementById("quizModal");
+    const quizResults = document.getElementById("quizResults");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const searchInput = document.getElementById("searchInput");
+
+    function formatPrice(num) {
+      return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+    }
+
+    async function loadProducts(category = "Barchasi") {
+      productsGrid.innerHTML = `<p class="loading">Yuklanmoqda...</p>`;
+      try {
+        const url = category === "Barchasi"
+          ? "/api/products"
+          : `/api/products?category=${encodeURIComponent(category)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        allProducts = data.products || [];
+        if (category === "Barchasi") fullCatalog = allProducts;
+        renderProducts(allProducts);
+      } catch (err) {
+        productsGrid.innerHTML = `<p class="loading">Xatolik: ${err.message}</p>`;
+      }
+    }
+
+    function renderProducts(list) {
+      productCount.textContent = `${list.length} ta`;
+      if (!list.length) {
+        productsGrid.innerHTML = `<p class="loading">Bu bo‘limda hozircha mahsulot yo‘q.</p>`;
+        return;
+      }
+      productsGrid.innerHTML = list.map(p => {
+        const qty = Number(p.stock_qty ?? 0);
+        const actionBtn = qty > 0
+          ? `<button class="quick-add" onclick="event.stopPropagation(); addToCart(${p.id}, 1)" aria-label="Qo‘shish">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>`
+          : `<button class="out-of-stock-pill" onclick="event.stopPropagation();" disabled>Qolmadi</button>`;
+
+        return `
+          <div class="card ${qty <= 0 ? 'sold-out' : ''}" onclick="openDetail(${p.id})">
+            <h3 class="card-title">${p.name}</h3>
+            <span class="card-brand">${p.brand}</span>
+            <img src="${p.image_url}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300x300.png?text=K-Beauty'" />
+            <div class="card-footer">
+              <span class="card-price">${formatPrice(p.price)}</span>
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openDetail(id) {
+      const p = (fullCatalog.length ? fullCatalog : allProducts).find(item => item.id === id);
+      if (!p) return;
+      selectedProduct = p;
+      detailQtyVal = 1;
+      const qty = Number(p.stock_qty ?? 0);
+
+      document.getElementById("detailBrand").textContent = p.brand;
+      document.getElementById("detailTitle").textContent = p.name;
+      document.getElementById("detailMeta").textContent = `${p.volume || ""} • ${p.skin_type}${qty > 0 ? ` • Qoldiq: ${qty} ta` : " • Qolmadi"}`;
+      document.getElementById("detailDesc").textContent = p.description || "Original Koreya kosmetikasi.";
+      document.getElementById("detailImg").src = p.image_url;
+      document.getElementById("detailQty").textContent = "01";
+
+      const addBtn = document.getElementById("detailAddBtn");
+      const qtyRow = document.getElementById("detailQtyRow");
+      if (qty > 0) {
+        qtyRow.style.display = "flex";
+        addBtn.disabled = false;
+        addBtn.style.background = "";
+        addBtn.textContent = `Savatchaga qo‘shish • ${formatPrice(p.price)}`;
+      } else {
+        qtyRow.style.display = "none";
+        addBtn.disabled = true;
+        addBtn.style.background = "#cfc8db";
+        addBtn.textContent = "Qolmadi";
+      }
+      detailModal.classList.remove("hidden");
+    }
+
+    document.getElementById("detailMinus").onclick = () => {
+      if (detailQtyVal > 1) {
+        detailQtyVal--;
+        document.getElementById("detailQty").textContent = String(detailQtyVal).padStart(2, "0");
+        document.getElementById("detailAddBtn").textContent = `Savatchaga qo‘shish • ${formatPrice(selectedProduct.price * detailQtyVal)}`;
+      }
+    };
+
+    document.getElementById("detailPlus").onclick = () => {
+      const maxQty = Number(selectedProduct?.stock_qty ?? 0);
+      if (detailQtyVal < maxQty) {
+        detailQtyVal++;
+        document.getElementById("detailQty").textContent = String(detailQtyVal).padStart(2, "0");
+        document.getElementById("detailAddBtn").textContent = `Savatchaga qo‘shish • ${formatPrice(selectedProduct.price * detailQtyVal)}`;
+      }
+    };
+
+    document.getElementById("detailAddBtn").onclick = () => {
+      if (selectedProduct && Number(selectedProduct.stock_qty ?? 0) > 0) {
+        addToCart(selectedProduct.id, detailQtyVal);
+        detailModal.classList.add("hidden");
+      }
+    };
+
+    document.getElementById("closeDetail").onclick = () => detailModal.classList.add("hidden");
+
+    function addToCart(id, qty = 1) {
+      const product = (fullCatalog.length ? fullCatalog : allProducts).find(p => p.id === id);
+      if (!product) return;
+      const maxQty = Number(product.stock_qty ?? 0);
+      if (maxQty <= 0) return;
+      const existing = cart.find(i => i.id === id);
+      if (existing) {
+        existing.qty = Math.min(maxQty, existing.qty + qty);
+      } else {
+        cart.push({ id: product.id, name: product.name, price: product.price, qty: Math.min(maxQty, qty) });
+      }
+      updateCartUI();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      const product = (fullCatalog.length ? fullCatalog : allProducts).find(p => p.id === id);
+      const maxQty = Number(product?.stock_qty ?? 999);
+      if (!item) return;
+      item.qty = Math.min(maxQty, item.qty + delta);
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      cartCount.textContent = totalQty;
+      cartTotalEl.textContent = formatPrice(totalPrice);
+      if (!cart.length) {
+        cartItemsEl.innerHTML = `<p style="color:#768077; padding:12px 0;">Savatcha bo‘sh</p>`;
+        return;
+      }
+      cartItemsEl.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong><br />
+            <small>${formatPrice(item.price)}</small>
+          </div>
+          <div class="qty-controls">
+            <button onclick="changeQty(${item.id}, -1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Quiz logic
+    document.getElementById("openQuizBtn").onclick = () => {
+      quizResults.innerHTML = "";
+      quizModal.classList.remove("hidden");
+    };
+    document.getElementById("closeQuiz").onclick = () => quizModal.classList.add("hidden");
+
+    document.querySelectorAll(".quiz-options").forEach(groupEl => {
+      const key = groupEl.dataset.group;
+      groupEl.querySelectorAll(".quiz-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          groupEl.querySelectorAll(".quiz-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          quizState[key] = key === "price" ? Number(chip.dataset.val) : chip.dataset.val;
+        });
+      });
+    });
+
+    document.getElementById("runQuizBtn").onclick = async () => {
+      if (!fullCatalog.length) {
+        const res = await fetch("/api/products");
+        const data = await res.json();
+        fullCatalog = data.products || [];
+      }
+      const matches = fullCatalog.filter(p => {
+        const pSkin = (p.skin_type || "").toLowerCase();
+        const pCat = (p.category || "").toLowerCase();
+        const pPrice = Number(p.price || 0);
+        const qty = Number(p.stock_qty ?? 0);
+
+        const skinOk = quizState.skin === "Barchasi"
+          || pSkin.includes("barcha")
+          || pSkin.includes(quizState.skin.toLowerCase());
+        const catOk = quizState.cat === "Barchasi"
+          || pCat === quizState.cat.toLowerCase();
+        const priceOk = !quizState.price || pPrice <= quizState.price;
+
+        return qty > 0 && skinOk && catOk && priceOk;
+      });
+
+      if (!matches.length) {
+        quizResults.innerHTML = `<p style="font-size:12.5px; color:#726a80; padding:8px 0;">Bu tanlovga mos mahsulot topilmadi. Boshqa budjet yoki kategoriya tanlab ko‘ring.</p>`;
+        return;
+      }
+
+      quizResults.innerHTML = matches.map(p => `
+        <div class="quiz-res-item">
+          <div class="quiz-res-info" onclick="quizModal.classList.add('hidden'); openDetail(${p.id});" style="cursor:pointer;">
+            <img src="${p.image_url}" onerror="this.src='https://via.placeholder.com/100?text=No+Img'" />
+            <div>
+              <div class="quiz-res-name">${p.name}</div>
+              <div class="quiz-res-meta">${p.skin_type} • ${formatPrice(p.price)}</div>
+            </div>
+          </div>
+          <button type="button" class="quiz-res-add" onclick="addToCart(${p.id}, 1); this.textContent='Qo‘shildi ✓';">+ Savat</button>
+        </div>
+      `).join("");
+    };
+
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = allProducts.filter(p =>
+        p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)
+      );
+      renderProducts(filtered);
+    });
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        searchInput.value = "";
+        loadProducts(btn.dataset.cat);
+      });
+    });
+
+    const openCart = () => { updateCartUI(); cartModal.classList.remove("hidden"); };
+    document.getElementById("cartBtn").onclick = openCart;
+    document.getElementById("navCart").onclick = openCart;
+    document.getElementById("closeCart").onclick = () => cartModal.classList.add("hidden");
+    document.getElementById("navSearch").onclick = () => searchInput.focus();
+    document.getElementById("navHome").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!cart.length) { alert("Avval savatchaga mahsulot qo‘shing!"); return; }
+      const user = tg?.initDataUnsafe?.user;
+      const total_price = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const payload = {
+        user_id: user?.id || null,
+        user_name: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("customerPhone").value.trim(),
+        location: document.getElementById("customerLocation").value,
+        address: document.getElementById("customerAddress").value.trim(),
+        payment_type: document.getElementById("paymentType").value,
+        items: cart,
+        total_price
+      };
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        alert(`Rahmat! Buyurtmangiz #${data.order_id} qabul qilindi. Tez orada bog‘lanamiz.`);
+        cart = [];
+        updateCartUI();
+        cartModal.classList.add("hidden");
+        e.target.reset();
+        loadProducts();
+      } else {
+        alert("Xatolik yuz berdi. Qaytadan urinib ko‘ring.");
+      }
+    });
+
+    if (tg?.initDataUnsafe?.user?.first_name) {
+      document.getElementById("customerName").value = tg.initDataUnsafe.user.first_name;
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
