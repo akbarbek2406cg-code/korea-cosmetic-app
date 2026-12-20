@@ -266,11 +266,14 @@
       try { tg.ready(); tg.expand(); } catch (e) {}
     }
 
+    const FALLBACK_IMG = "https://via.placeholder.com/300x300.png?text=K-Beauty";
+
     let allProducts = [];
     let fullCatalog = [];
     let cart = [];
     let selectedProduct = null;
     let detailQtyVal = 1;
+    let activeCategory = "Barchasi";
     let quizState = { skin: "Barchasi", cat: "Barchasi", price: 0 };
 
     const productsGrid = document.getElementById("productsGrid");
@@ -288,19 +291,58 @@
       return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
     }
 
-    async function loadProducts(category = "Barchasi") {
-      productsGrid.innerHTML = `<p class="loading">Yuklanmoqda...</p>`;
+    function normalizeProduct(raw, index) {
+      const name = String(raw?.name || raw?.title || "Mahsulot").trim();
+      const brand = String(raw?.brand || raw?.code || "K-Beauty").trim();
+      const category = String(raw?.category || "Barchasi").trim();
+      const skinType = String(raw?.skin_type || "Barcha teri turlariga").trim();
+      const volume = String(raw?.volume || "").trim();
+      const description = String(raw?.description || "Original Koreya kosmetikasi.").trim();
+      const rawImg = String(raw?.image_url || raw?.image || "").trim();
+      const imageUrl = rawImg && rawImg !== "undefined" && rawImg !== "null" ? rawImg : FALLBACK_IMG;
+      const stockQty = Number(raw?.stock_qty ?? raw?.qty ?? 0);
+      const price = Number(raw?.price ?? 0);
+
+      return {
+        id: raw?.id ?? index + 1,
+        code: String(raw?.code || `ID-${index + 1}`),
+        name,
+        brand,
+        category,
+        skin_type: skinType,
+        volume,
+        description,
+        image_url: imageUrl,
+        stock_qty: Number.isFinite(stockQty) ? stockQty : 0,
+        price: Number.isFinite(price) ? price : 0,
+      };
+    }
+
+    async function loadProducts(category = activeCategory, silent = false) {
+      activeCategory = category;
+      if (!silent && !allProducts.length) {
+        productsGrid.innerHTML = `<p class="loading">Yuklanmoqda...</p>`;
+      }
       try {
         const url = category === "Barchasi"
           ? "/api/products"
           : `/api/products?category=${encodeURIComponent(category)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
-        allProducts = data.products || [];
-        if (category === "Barchasi") fullCatalog = allProducts;
-        renderProducts(allProducts);
+        const items = Array.isArray(data.products) ? data.products.map(normalizeProduct) : [];
+        allProducts = items;
+        if (category === "Barchasi") {
+          fullCatalog = items;
+        }
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = q
+          ? allProducts.filter(p => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q))
+          : allProducts;
+        renderProducts(filtered);
       } catch (err) {
-        productsGrid.innerHTML = `<p class="loading">Xatolik: ${err.message}</p>`;
+        if (!silent) {
+          productsGrid.innerHTML = `<p class="loading">Xatolik: ${err.message}</p>`;
+        }
       }
     }
 
@@ -325,7 +367,7 @@
           <div class="card ${qty <= 0 ? 'sold-out' : ''}" onclick="openDetail(${p.id})">
             <h3 class="card-title">${p.name}</h3>
             <span class="card-brand">${p.brand}</span>
-            <img src="${p.image_url}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300x300.png?text=K-Beauty'" />
+            <img src="${p.image_url}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
             <div class="card-footer">
               <span class="card-price">${formatPrice(p.price)}</span>
               ${actionBtn}
@@ -344,9 +386,11 @@
 
       document.getElementById("detailBrand").textContent = p.brand;
       document.getElementById("detailTitle").textContent = p.name;
-      document.getElementById("detailMeta").textContent = `${p.volume || ""} • ${p.skin_type}${qty > 0 ? ` • Qoldiq: ${qty} ta` : " • Qolmadi"}`;
-      document.getElementById("detailDesc").textContent = p.description || "Original Koreya kosmetikasi.";
-      document.getElementById("detailImg").src = p.image_url;
+      document.getElementById("detailMeta").textContent = `${p.volume ? p.volume + " • " : ""}${p.skin_type}${qty > 0 ? ` • Qoldiq: ${qty} ta` : " • Qolmadi"}`;
+      document.getElementById("detailDesc").textContent = p.description;
+      const imgEl = document.getElementById("detailImg");
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = FALLBACK_IMG; };
+      imgEl.src = p.image_url;
       document.getElementById("detailQty").textContent = "01";
 
       const addBtn = document.getElementById("detailAddBtn");
@@ -439,7 +483,6 @@
       `).join("");
     }
 
-    // Quiz logic
     document.getElementById("openQuizBtn").onclick = () => {
       quizResults.innerHTML = "";
       quizModal.classList.remove("hidden");
@@ -459,9 +502,9 @@
 
     document.getElementById("runQuizBtn").onclick = async () => {
       if (!fullCatalog.length) {
-        const res = await fetch("/api/products");
+        const res = await fetch("/api/products", { cache: "no-store" });
         const data = await res.json();
-        fullCatalog = data.products || [];
+        fullCatalog = Array.isArray(data.products) ? data.products.map(normalizeProduct) : [];
       }
       const matches = fullCatalog.filter(p => {
         const pSkin = (p.skin_type || "").toLowerCase();
@@ -487,7 +530,7 @@
       quizResults.innerHTML = matches.map(p => `
         <div class="quiz-res-item">
           <div class="quiz-res-info" onclick="quizModal.classList.add('hidden'); openDetail(${p.id});" style="cursor:pointer;">
-            <img src="${p.image_url}" onerror="this.src='https://via.placeholder.com/100?text=No+Img'" />
+            <img src="${p.image_url}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
             <div>
               <div class="quiz-res-name">${p.name}</div>
               <div class="quiz-res-meta">${p.skin_type} • ${formatPrice(p.price)}</div>
@@ -549,7 +592,7 @@
         updateCartUI();
         cartModal.classList.add("hidden");
         e.target.reset();
-        loadProducts();
+        loadProducts(activeCategory, true);
       } else {
         alert("Xatolik yuz berdi. Qaytadan urinib ko‘ring.");
       }
@@ -559,7 +602,8 @@
       document.getElementById("customerName").value = tg.initDataUnsafe.user.first_name;
     }
 
-    loadProducts();
+    loadProducts("Barchasi");
+    setInterval(() => loadProducts(activeCategory, true), 30000);
   </script>
 </body>
 </html>
