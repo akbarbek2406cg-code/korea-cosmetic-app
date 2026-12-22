@@ -1,11 +1,19 @@
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher, F, types
-from aiogram.filters import CommandStart
+from aiogram.filters import Command, CommandStart
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-from config import BOT_TOKEN, WEBAPP_URL, ADMIN_ID
-from database import get_order_by_id, update_order_status, get_admins
+from config import BOT_TOKEN, WEBAPP_URL, ADMIN_ID, ADMIN_NAME, ORDER_GROUP_ID
+from database import (
+    accept_order,
+    get_admins,
+    get_order_by_id,
+    init_db,
+    register_bot_user,
+    deactivate_bot_user,
+    update_order_status,
+)
 
 logging.basicConfig(level=logging.INFO)
 
@@ -18,6 +26,8 @@ async def notify_admins(text: str):
     extra_admins = await get_admins()
     for a in extra_admins:
         recipients.add(int(a["telegram_id"]))
+    if ORDER_GROUP_ID:
+        recipients.add(int(ORDER_GROUP_ID))
     for chat_id in recipients:
         try:
             await bot.send_message(chat_id, text, parse_mode="HTML")
@@ -25,8 +35,54 @@ async def notify_admins(text: str):
             logging.error(f"Admin xabar yuborishda xatolik ({chat_id}): {e}")
 
 
+async def notify_admins_with_button(order: dict):
+    delivery_label = (
+        "Ombordan olib ketish"
+        if order.get("delivery_type") == "warehouse_pickup"
+        else "Taksi orqali (yo‘l haqi mijozdan)"
+    )
+    text = (
+        "🆕 <b>Yangi buyurtma</b>\n"
+        f"Buyurtma: <b>#{order['id']}</b>\n"
+        f"Mijoz: {order.get('user_name') or 'Mehmon'}\n"
+        f"Telefon: {order.get('phone') or '-'}\n"
+        f"Yetkazib berish: {delivery_label}\n"
+        f"Manzil: {order.get('address') or order.get('location') or '-'}"
+    )
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(
+            text="✅ Buyurtmani qabul qilish",
+            callback_data=f"accept_order:{order['id']}",
+        )
+    ]])
+    recipients = {int(ADMIN_ID)} if ADMIN_ID else set()
+    extra_admins = await get_admins()
+    for admin in extra_admins:
+        try:
+            recipients.add(int(admin["telegram_id"]))
+        except (TypeError, ValueError):
+            pass
+    if ORDER_GROUP_ID:
+        try:
+            recipients.add(int(ORDER_GROUP_ID))
+        except (TypeError, ValueError):
+            logging.error("ORDER_GROUP_ID son bo‘lishi kerak.")
+
+    for chat_id in recipients:
+        try:
+            await bot.send_message(chat_id, text, reply_markup=keyboard, parse_mode="HTML")
+        except Exception as exc:
+            logging.error(f"Yangi buyurtma xabari yuborilmadi ({chat_id}): {exc}")
+
+
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message):
+    if message.from_user:
+        await register_bot_user(
+            message.from_user.id,
+            message.from_user.first_name or "",
+            message.from_user.username or "",
+        )
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(
             text="🛍 Katalog va buyurtma",
@@ -35,10 +91,71 @@ async def cmd_start(message: types.Message):
     ])
     await message.answer(
         "✨ <b>Korea Cosmetic | Yangiyer & Xovos</b> do‘koniga xush kelibsiz!\n\n"
-        "Original Koreya kosmetikasini tanlash va buyurtma berish uchun quyidagi tugmani bosing:",
+        "Original Koreya kosmetikasini tanlash va buyurtma berish uchun quyidagi tugmani bosing:"
+        "\n\nYangi mahsulotlar haqidagi xabarlarni olishni to‘xtatish uchun /stop yuboring.",
         reply_markup=kb,
         parse_mode="HTML"
     )
+
+
+@dp.message(Command("stop"))
+async def cmd_stop(message: types.Message):
+    if message.from_user:
+        await deactivate_bot_user(message.from_user.id)
+    await message.answer(
+        "Yangi mahsulotlar haqidagi xabarlar o‘chirildi. Qayta yoqish uchun /start yuboring."
+    )
+
+
+async def is_authorized_admin(admin_id: int) -> bool:
+    if admin_id == int(ADMIN_ID):
+        return True
+    admins = await get_admins()
+    return any(str(admin.get("telegram_id")) == str(admin_id) for admin in admins)
+
+
+async def get_admin_name(admin_id: int) -> str:
+    if admin_id == int(ADMIN_ID):
+        return ADMIN_NAME
+    admins = await get_admins()
+    for admin in admins:
+        if str(admin.get("telegram_id")) == str(admin_id):
+            return str(admin.get("name") or "").strip() or str(admin_id)
+    return str(admin_id)
+
+
+@dp.callback_query(F.data.startswith("accept_order:"))
+async def accept_order_callback(callback: types.CallbackQuery):
+    admin_id = int(callback.from_user.id)
+    if not await is_authorized_admin(admin_id):
+        await callback.answer("Siz admin ro‘yxatida emassiz.", show_alert=True)
+        return
+
+    try:
+        order_id = int(callback.data.split(":")[1])
+    except (IndexError, ValueError):
+        await callback.answer("Buyurtma raqami xato.", show_alert=True)
+        return
+
+    admin_name = await get_admin_name(admin_id)
+    result = await accept_order(order_id, admin_id, admin_name)
+    if not result["ok"]:
+        if result["reason"] == "already_accepted":
+            await callback.answer("Bu buyurtma allaqachon qabul qilingan.", show_alert=True)
+        else:
+            await callback.answer("Buyurtma topilmadi.", show_alert=True)
+        return
+
+    try:
+        await callback.message.edit_reply_markup(reply_markup=None)
+    except Exception:
+        pass
+    await callback.message.answer(
+        f"✅ <b>Buyurtma #{order_id} qabul qilindi.</b>\n"
+        f"Qabul qilgan admin: <b>{admin_name}</b>",
+        parse_mode="HTML",
+    )
+    await callback.answer("Buyurtma qabul qilindi!")
 
 
 @dp.callback_query(F.data.startswith("confirm_order:"))
@@ -92,6 +209,7 @@ async def cancel_order_callback(callback: types.CallbackQuery):
 
 
 async def main():
+    await init_db()
     await dp.start_polling(bot)
 
 

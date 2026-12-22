@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Admin Panel | Korea Cosmetic</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #ece8f0;
+      --phone-bg: #f6f3f5;
+      --card: #ffffff;
+      --ink: #161316;
+      --muted: #6c646b;
+      --line: #e4dbe0;
+      --accent: #5b142d;
+      --accent-soft: #f5eaee;
+      --ok-bg: #e8f5ec;
+      --ok-ink: #186336;
+      --warn-bg: #fdf0e6;
+      --warn-ink: #974811;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 0;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--phone-bg);
+      padding: 14px 12px calc(36px + env(safe-area-inset-bottom));
+      box-shadow: 0 14px 40px rgba(22, 19, 22, 0.12);
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .head h1 { margin: 0; font-size: 17px; line-height: 1.25; }
+    .head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .link-btn {
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hidden { display: none; }
+    h2 { margin: 0 0 12px; font-size: 15.5px; }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .field input[readonly] {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .img-preview {
+      display: none;
+      margin-top: 8px;
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-ok {
+      background: var(--ok-bg);
+      border-color: #b7dfc4;
+      color: var(--ok-ink);
+      padding: 6px 9px;
+      font-size: 11.5px;
+    }
+    .btn-danger {
+      background: #fff;
+      border-color: #e4b7be;
+      color: #9c1f35;
+      padding: 6px 9px;
+      font-size: 11.5px;
+    }
+    .msg {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .list-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      background: #fcfafb;
+    }
+    .list-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .list-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-new { background: var(--warn-bg); color: var(--warn-ink); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="head">
+      <div>
+        <h1>Admin Panel</h1>
+        <p>Korea Cosmetic • Yangiyer & Xovos</p>
+      </div>
+      <a class="link-btn" href="/">Mini App</a>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tabProducts" type="button">1. Mahsulot</button>
+      <button class="tab-btn" data-tab="tabOrders" type="button">2. Buyurtma</button>
+      <button class="tab-btn" data-tab="tabAdmins" type="button">3. Adminlar</button>
+    </nav>
+
+    <!-- 1. MAHSULOT QO'SHISH -->
+    <section id="tabProducts" class="card">
+      <h2>1. Mahsulot qo‘shish</h2>
+      <form id="productForm" class="stack">
+        <div class="field">
+          <label>Mahsulot nomi (Sheets’dan qidiradi)</label>
+          <input id="pName" type="text" required placeholder="Masalan: auna 345 krem" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Ombordagi soni</label>
+            <input id="pQty" type="number" required readonly />
+          </div>
+          <div class="field">
+            <label>Narxi (so‘m)</label>
+            <input id="pPrice" type="text" required readonly />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Brendi</label>
+            <input id="pBrand" type="text" required placeholder="Masalan: ANUA" />
+          </div>
+          <div class="field">
+            <label>Hajmi</label>
+            <input id="pVolume" type="text" required placeholder="Masalan: 150 ml" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Kategoriya</label>
+          <select id="pCategory">
+            <option value="Toner">Toner</option>
+            <option value="Serum">Serum</option>
+            <option value="SPF">SPF</option>
+            <option value="Krem">Krem</option>
+            <option value="Barchasi">Barchasi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mahsulot rasmi (xotiradan yuklash)</label>
+          <input id="pImgFile" type="file" accept="image/*" />
+          <input id="pImg" type="hidden" />
+          <img id="pImgPreview" class="img-preview" alt="" />
+        </div>
+        <div class="field">
+          <label>Mahsulotga ta’rif</label>
+          <textarea id="pDesc" rows="3" placeholder="Tarkibi, qanday qo‘llanilishi..."></textarea>
+        </div>
+        <input id="pCode" type="hidden" />
+        <button type="submit" class="btn-primary">Saqlash</button>
+      </form>
+      <div id="productMsg" class="msg"></div>
+      <div id="productsList"><p class="msg">Yuklanmoqda...</p></div>
+    </section>
+
+    <!-- 2. BUYURTMALAR -->
+    <section id="tabOrders" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;">2. Buyurtmalar</h2>
+        <button id="reloadOrdersBtn" type="button">Yangilash</button>
+      </div>
+      <div id="ordersList"><p class="msg">Yuklanmoqda...</p></div>
+      <div id="orderMsg" class="msg"></div>
+    </section>
+
+    <!-- 3. ADMINLAR -->
+    <section id="tabAdmins" class="card hidden">
+      <h2>3. Telegram ID orqali admin qo‘shish</h2>
+      <form id="adminForm" class="stack">
+        <div class="field">
+          <label>Telegram ID</label>
+          <input id="newAdminId" type="text" inputmode="numeric" required placeholder="Masalan: 8745716049" />
+        </div>
+        <div class="field">
+          <label>Ism / Izoh</label>
+          <input id="newAdminName" type="text" placeholder="Masalan: Menejer" />
+        </div>
+        <button type="submit" class="btn-primary">Admin qo‘shish</button>
+      </form>
+      <div id="adminMsg" class="msg"></div>
+      <div id="adminsList"><p class="msg">Yuklanmoqda...</p></div>
+    </section>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    }
+
+    const nameInput = document.getElementById("pName");
+    const codeInput = document.getElementById("pCode");
+    const qtyInput = document.getElementById("pQty");
+    const priceInput = document.getElementById("pPrice");
+    const imgFileInput = document.getElementById("pImgFile");
+    const imgUrlInput = document.getElementById("pImg");
+    const imgPreview = document.getElementById("pImgPreview");
+    const productMsg = document.getElementById("productMsg");
+    let lookupTimer = null;
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseNum(v) {
+      if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+      const cleaned = String(v ?? "").replace(/[^\d.-]/g, "");
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizeStockAndPrice(rawStock, rawPrice) {
+      let stockQty = Math.max(0, Math.round(parseNum(rawStock)));
+      let price = Math.max(0, Math.round(parseNum(rawPrice)));
+
+      // Agar Sheets/API vaqtincha soni va narxni teskari qaytarsa, himoya sifatida to'g'rilaydi
+      if (price > 0 && price < 1000 && stockQty >= 1000) {
+        [stockQty, price] = [price, stockQty];
+      }
+      return { stockQty, price };
+    }
+
+    function fmtPrice(n) {
+    function fmtNum(n) {
+      return Math.round(parseNum(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+      return Math.round(parseNum(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+    }
+
+    function adminHeaders() {
+      const tgId = tg?.initDataUnsafe?.user?.id;
+      return tgId ? { "X-Telegram-Id": String(tgId) } : {};
+    }
+
+    function lookupFromSheets() {
+      const q = nameInput.value.trim();
+      clearTimeout(lookupTimer);
+
+      if (!q) {
+        codeInput.value = "";
+        qtyInput.value = "";
+        priceInput.value = "";
+        productMsg.textContent = "";
+        return;
+      }
+
+      lookupTimer = setTimeout(async () => {
+        try {
+          const url = `/api/sheets/lookup?name=${encodeURIComponent(q)}&t=${Date.now()}`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) {
+            productMsg.textContent = `Qidiruv xatosi: HTTP ${res.status}`;
+            return;
+          }
+          const data = await res.json();
+          if (data.found) {
+            const { stockQty, price } = normalizeStockAndPrice(data.stock_qty, data.price);
+            codeInput.value = data.code || "";
+            qtyInput.value = stockQty;
+            priceInput.value = fmtNum(price);
+            productMsg.textContent = `Sheets’dan topildi: ${data.name} (${stockQty} ta, ${fmtPrice(price)})`;
+          } else {
+            codeInput.value = "";
+            qtyInput.value = "";
+            priceInput.value = "";
+            productMsg.textContent = "Sheets’da bu nom bo‘yicha tovar topilmadi.";
+          }
+        } catch (e) {
+          productMsg.textContent = `Qidiruvda xato: ${e.message}`;
+        }
+      }, 450);
+    }
+
+    nameInput.addEventListener("input", lookupFromSheets);
+    nameInput.addEventListener("change", lookupFromSheets);
+
+    imgFileInput.addEventListener("change", async () => {
+      const file = imgFileInput.files[0];
+      if (!file) {
+        imgUrlInput.value = "";
+        imgPreview.style.display = "none";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      productMsg.textContent = "Rasm yuklanmoqda...";
+
+      try {
+        const res = await fetch("/api/admin/upload-image", {
+          method: "POST",
+          headers: adminHeaders(),
+          body: formData,
+        });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          imgUrlInput.value = data.url;
+          imgPreview.src = data.url;
+          imgPreview.style.display = "block";
+          productMsg.textContent = "Rasm yuklandi!";
+        } else {
+          productMsg.textContent = `Rasm xatosi: ${data.detail || res.status}`;
+        }
+      } catch (e) {
+        productMsg.textContent = `Rasm yuklanmadi: ${e.message}`;
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["tabProducts", "tabOrders", "tabAdmins"].forEach(id => {
+          document.getElementById(id).classList.toggle("hidden", id !== target);
+        });
+        if (target === "tabOrders") loadOrders();
+        if (target === "tabAdmins") loadAdmins();
+      });
+    });
+
+    async function loadProducts() {
+      const box = document.getElementById("productsList");
+      try {
+        const res = await fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        const list = Array.isArray(data.products) ? data.products : [];
+        if (!list.length) {
+          box.innerHTML = `<p class="msg">Hali mahsulot qo‘shilmagan.</p>`;
+          return;
+        }
+        box.innerHTML = list.map(p => {
+          const { stockQty, price } = normalizeStockAndPrice(p.stock_qty, p.price);
+          return `
+            <div class="list-item">
+              <div class="list-top">
+                <strong>${esc(p.name)}</strong>
+                <button class="btn-danger" onclick="deleteProduct(${p.id})">O‘chirish</button>
+              </div>
+              <div class="list-meta">${esc(p.brand || "-")} • ${esc(p.volume || "-")} • ${stockQty} ta • ${fmtPrice(price)}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<p class="msg">Xato: ${esc(e.message)}</p>`;
+      }
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { stockQty, price } = normalizeStockAndPrice(qtyInput.value, priceInput.value);
+      const payload = {
+        code: codeInput.value.trim(),
+        name: nameInput.value.trim(),
+        stock_qty: stockQty,
+        price,
+        brand: document.getElementById("pBrand").value.trim(),
+        volume: document.getElementById("pVolume").value.trim(),
+        category: document.getElementById("pCategory").value,
+        image_url: imgUrlInput.value.trim(),
+        description: document.getElementById("pDesc").value.trim(),
+      };
+      const res = await fetch("/api/admin/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...adminHeaders() },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        productMsg.textContent = "Mahsulot saqlandi!";
+        e.target.reset();
+        codeInput.value = "";
+        qtyInput.value = "";
+        priceInput.value = "";
+        imgUrlInput.value = "";
+        imgPreview.style.display = "none";
+        loadProducts();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        productMsg.textContent = `Xato: ${err.detail || res.status}`;
+      }
+    });
+
+    async function deleteProduct(id) {
+      await fetch(`/api/admin/products/${id}`, { method: "DELETE", headers: adminHeaders() });
+      loadProducts();
+    }
+
+    async function loadOrders() {
+      const box = document.getElementById("ordersList");
+      try {
+        const res = await fetch(`/api/admin/orders?t=${Date.now()}`, { headers: adminHeaders(), cache: "no-store" });
+        const data = await res.json();
+        const list = Array.isArray(data.orders) ? data.orders : [];
+        if (!list.length) {
+          box.innerHTML = `<p class="msg">Buyurtmalar yo‘q.</p>`;
+          return;
+        }
+        box.innerHTML = list.map(o => {
+          const itemsText = Array.isArray(o.items)
+            ? o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(", ")
+            : "";
+          const isAccepted = o.status === "accepted";
+          return `
+            <div class="list-item">
+              <div class="list-top">
+                <div><strong>#${o.id} • ${esc(o.user_name)}</strong><div class="list-meta">${esc(o.phone)} • ${esc(o.location)}</div></div>
+                <span class="badge ${isAccepted ? 'badge-ok' : 'badge-new'}">${isAccepted ? 'Qabul qilindi' : 'Yangi'}</span>
+              </div>
+              <div class="list-meta">${itemsText}</div>
+              <div class="list-meta"><strong>Jami: ${fmtPrice(o.total_price)}</strong></div>
+              <div class="row-actions">
+                ${!isAccepted ? `<button class="btn-ok" onclick="acceptOrder(${o.id})">Qabul qilish</button>` : ""}
+                <button class="btn-danger" onclick="deleteOrder(${o.id})">O‘chirish</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<p class="msg">Xato: ${esc(e.message)}</p>`;
+      }
+    }
+
+    async function acceptOrder(id) {
+      const msg = document.getElementById("orderMsg");
+      const res = await fetch(`/api/admin/orders/${id}/accept`, { method: "POST", headers: adminHeaders() });
+      if (res.ok) {
+        msg.textContent = `Buyurtma #${id} qabul qilindi.`;
+        loadOrders();
+        loadProducts();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        msg.textContent = `Xato: ${err.detail || res.status}`;
+      }
+    }
+
+    async function deleteOrder(id) {
+      await fetch(`/api/admin/orders/${id}`, { method: "DELETE", headers: adminHeaders() });
+      loadOrders();
+    }
+
+    document.getElementById("reloadOrdersBtn").addEventListener("click", loadOrders);
+
+    async function loadAdmins() {
+      const box = document.getElementById("adminsList");
+      try {
+        const res = await fetch(`/api/admin/admins?t=${Date.now()}`, { headers: adminHeaders(), cache: "no-store" });
+        const data = await res.json();
+        const list = Array.isArray(data.admins) ? data.admins : [];
+        if (!list.length) {
+          box.innerHTML = `<p class="msg">Adminlar ro‘yxati bo‘sh.</p>`;
+          return;
+        }
+        box.innerHTML = list.map(a => `
+          <div class="list-item">
+            <div class="list-top">
+              <div><strong>${esc(a.telegram_id)}</strong><div class="list-meta">${esc(a.name || "-")}</div></div>
+              <button class="btn-danger" onclick="deleteAdmin('${esc(a.telegram_id)}')">O‘chirish</button>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        box.innerHTML = `<p class="msg">Xato: ${esc(e.message)}</p>`;
+      }
+    }
+
+    document.getElementById("adminForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("adminMsg");
+      const telegram_id = document.getElementById("newAdminId").value.trim();
+      const name = document.getElementById("newAdminName").value.trim();
+      const res = await fetch("/api/admin/admins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...adminHeaders() },
+        body: JSON.stringify({ telegram_id, name }),
+      });
+      if (res.ok) {
+        msg.textContent = "Admin qo‘shildi!";
+        e.target.reset();
+        loadAdmins();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        msg.textContent = `Xato: ${err.detail || res.status}`;
+      }
+    });
+
+    async function deleteAdmin(tgId) {
+      await fetch(`/api/admin/admins/${encodeURIComponent(tgId)}`, { method: "DELETE", headers: adminHeaders() });
+      loadAdmins();
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

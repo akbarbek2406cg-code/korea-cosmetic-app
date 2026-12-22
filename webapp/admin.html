@@ -2,31 +2,35 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel | Korea Cosmetic</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/webapp/category-icons.js?v=20261221-3"></script>
   <style>
     :root {
-      --bg: #ece8f0;
-      --phone-bg: #f6f3f5;
+      --bg: #f4edf1;
+      --phone-bg: #fffafc;
       --card: #ffffff;
-      --ink: #161316;
-      --muted: #6c646b;
-      --line: #e4dbe0;
-      --accent: #5b142d;
-      --accent-soft: #f5eaee;
+      --ink: #342b30;
+      --muted: #86777f;
+      --line: #efdee5;
+      --accent: #a54669;
+      --accent-soft: #fff0f4;
       --ok-bg: #e8f5ec;
       --ok-ink: #186336;
       --warn-bg: #fdf0e6;
       --warn-ink: #974811;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(145deg, #f7eef2 0%, #f4edf1 100%);
       color: var(--ink);
       -webkit-text-size-adjust: 100%;
     }
@@ -37,87 +41,300 @@
     }
     .app-container {
       width: 100%;
-      max-width: 430px;
+      max-width: 1280px;
       min-height: 100dvh;
       background: var(--phone-bg);
-      padding: 14px 12px calc(36px + env(safe-area-inset-bottom));
-      box-shadow: 0 14px 40px rgba(22, 19, 22, 0.12);
+      padding: 0 18px calc(36px + env(safe-area-inset-bottom));
+      box-shadow: 0 0 36px rgba(112, 69, 87, 0.07);
     }
     .head {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
+      align-items: center;
+      margin: 12px 0 14px;
+      padding: 8px;
+      border: 1px solid #f0dfe6;
+      border-radius: 22px;
+      background: linear-gradient(120deg, #fff 0%, #fff8fa 60%, #faedf2 100%);
+      box-shadow: 0 7px 20px rgba(112, 69, 87, 0.07);
     }
-    .head h1 { margin: 0; font-size: 17px; line-height: 1.25; }
-    .head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .head-nav {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+    }
+    .head-nav .head-nav-tab,
+    .head-nav .head-nav-link {
+      display: flex;
+      min-width: 0;
+      min-height: 42px;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border: 1px solid #efd6df;
+      border-radius: 13px;
+      background: #fff4f7;
+      color: #994562;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.1;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(112, 69, 87, .06);
+    }
+    .head-nav .head-nav-tab.active {
+      border-color: #edcad7;
+      background: #fff1f5;
+      color: #94435e;
+      box-shadow: 0 5px 14px rgba(165, 70, 105, .09);
+    }
+    .head-nav .tab-icon,
+    .head-nav-icon {
+      display: flex;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+      background: transparent;
+      color: currentColor;
+    }
+    .head-nav .tab-icon svg,
+    .head-nav-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+    .head-nav .head-nav-tab.active .tab-icon {
+      background: transparent;
+      color: currentColor;
+    }
+    .head-nav span:last-child { white-space: nowrap; }
     .link-btn {
-      border: 1px solid var(--line);
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
+      border: 1px solid #efd6df;
+      background: #fff4f7;
+      color: #994562;
+      border-radius: 13px;
+      padding: 9px 11px;
+      font-size: 11px;
       font-weight: 700;
       text-decoration: none;
       white-space: nowrap;
-    }
-    .tg-bar {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .tg-bar input {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(112, 69, 87, .06);
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .tabs:not(:has([data-super-admin-only]:not(.hidden))) [data-tab="tabCategories"] {
+      grid-column: 1 / -1;
     }
     .tab-btn {
-      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 9px;
+      min-height: 53px;
+      background: rgba(255, 255, 255, 0.86);
       border: 1px solid var(--line);
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 10px 6px;
+      color: var(--muted);
+      border-radius: 16px;
+      padding: 9px 11px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1.2;
+      box-shadow: 0 3px 10px rgba(112, 69, 87, .035);
+      transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .tab-icon {
+      display: flex;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 11px;
+      background: #f8eef2;
+      color: #a76b7e;
     }
     .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+      background: #fff1f5;
+      border-color: #edcad7;
+      color: #94435e;
+      box-shadow: 0 5px 14px rgba(165, 70, 105, .09);
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
+    .tab-btn.active .tab-icon {
+      background: linear-gradient(145deg, #f6dce6, #fff0f4);
+      color: var(--accent);
+    }
+    .tab-btn:active {
+      transform: scale(.98);
+    }
+    .warehouse-tabs {
+      display: flex;
+      gap: 8px;
       margin-bottom: 12px;
     }
+    .warehouse-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .warehouse-title-row h2 { margin: 0; }
+    .warehouse-add-btn {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      border: 1px solid #efd6df;
+      border-radius: 12px;
+      background: #fff4f7;
+      color: #94435e;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .warehouse-tab-btn {
+      flex: 1;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .warehouse-tab-btn.active {
+      border-color: #edcad7;
+      background: #fff1f5;
+      color: #94435e;
+      box-shadow: 0 4px 12px rgba(165, 70, 105, .08);
+    }
+    .warehouse-stock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .warehouse-stock-heading,
+    .warehouse-stock-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 54px 88px 22px;
+      align-items: center;
+      gap: 8px;
+    }
+    .warehouse-stock-heading {
+      padding: 0 10px 2px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .warehouse-stock-row {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .warehouse-stock-row:hover,
+    .warehouse-stock-row:focus-visible {
+      border-color: #e5b9c9;
+      background: #fff7f9;
+      box-shadow: 0 3px 10px rgba(165, 70, 105, .08);
+    }
+    .warehouse-stock-row.is-low {
+      border: 2px solid #dc2626;
+      background: #fef2f2;
+    }
+    .warehouse-stock-row.is-low:hover,
+    .warehouse-stock-row.is-low:focus-visible { background: #fee9e9; }
+    .warehouse-stock-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+    .warehouse-stock-quantity {
+      text-align: center;
+      font-weight: 700;
+    }
+    .warehouse-stock-row.is-low .warehouse-stock-quantity {
+      color: #b91c1c;
+      font-weight: 800;
+    }
+    .warehouse-stock-price {
+      text-align: right;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    .warehouse-stock-edit-icon {
+      display: flex;
+      width: 22px;
+      height: 22px;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+    .warehouse-stock-edit-icon svg { width: 15px; height: 15px; }
+    .warehouse-empty {
+      margin: 0;
+      padding: 14px 10px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+    .warehouse-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .warehouse-history-item {
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      font-size: 12px;
+    }
+    .warehouse-history-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .warehouse-history-item p {
+      margin: 3px 0 0;
+      color: var(--muted);
+    }
+    .warehouse-history-date {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .card {
+      background: linear-gradient(160deg, #fff 0%, #fff 72%, #fffbfc 100%);
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(112, 69, 87, .055);
+    }
     .hidden { display: none; }
-    h2 { margin: 0 0 12px; font-size: 15.5px; }
+    h2 { margin: 0 0 13px; font-size: 16px; font-weight: 750; letter-spacing: -.25px; }
     .stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
     .row-2 {
       display: grid;
@@ -126,47 +343,226 @@
     }
     .field label {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .field input, .field select, .field textarea {
       width: 100%;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 11px;
-      font-size: 15px;
-      background: #fff;
+      border-radius: 14px;
+      padding: 12px 13px;
+      font-size: 14px;
+      background: #fffdfd;
       color: var(--ink);
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
     }
     .field input[readonly] {
       background: var(--accent-soft);
       font-weight: 700;
     }
-    .img-preview {
-      display: none;
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(173, 104, 125, .12);
+    }
+    .product-name-field { position: relative; }
+    .product-suggestions {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #efd6df;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(112, 69, 87, .12);
+    }
+    .product-suggestion {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 0;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .product-suggestion + .product-suggestion { border-top: 1px solid var(--line); }
+    .product-suggestion:hover,
+    .product-suggestion:focus-visible { background: var(--accent-soft); }
+    .product-suggestion-empty {
+      margin: 0;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .product-match-notice {
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border: 1px solid #efd6df;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: #94435e;
+      font-size: 11.5px;
+    }
+    .warehouse-intake-modal {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(52, 43, 48, .42);
+    }
+    .warehouse-intake-modal.hidden { display: none; }
+    .warehouse-intake-card {
+      width: min(100%, 420px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      padding: 18px;
+      border: 1px solid #f0dfe6;
+      border-radius: 22px;
+      background: linear-gradient(160deg, #fff 0%, #fff8fa 100%);
+      box-shadow: 0 16px 42px rgba(52, 43, 48, .2);
+    }
+    .warehouse-intake-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .warehouse-intake-header h2 { margin: 0; }
+    .warehouse-intake-close {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid #efd6df;
+      border-radius: 11px;
+      background: #fff4f7;
+      color: #94435e;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .warehouse-intake-current {
+      margin: -3px 0 0;
+      color: #94435e;
+      font-size: 11px;
+    }
+    .warehouse-stock-adjustments {
+      display: flex;
+      gap: 6px;
+      margin-top: -5px;
+    }
+    .warehouse-stock-adjustments.hidden { display: none; }
+    .warehouse-stock-adjustments button {
+      flex: 1;
+      padding: 7px 5px;
+      border: 1px solid #efd6df;
+      border-radius: 10px;
+      background: #fff4f7;
+      color: #94435e;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .warehouse-intake-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .warehouse-intake-actions > button { flex: 1; }
+    .warehouse-intake-actions .btn-primary { width: auto; }
+    .admin-toast {
+      position: fixed;
+      z-index: 1100;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      left: 16px;
+      width: fit-content;
+      max-width: calc(100% - 32px);
+      margin: 0 auto;
+      padding: 10px 14px;
+      border: 1px solid #efd6df;
+      border-radius: 999px;
+      background: #fff4f7;
+      color: #803650;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(52, 43, 48, .16);
+    }
+    .admin-toast.hidden { display: none; }
+    .img-preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-top: 8px;
-      width: 96px;
-      height: 96px;
+    }
+    .img-preview-item {
+      position: relative;
+      width: 72px;
+      height: 72px;
+    }
+    .img-preview {
+      display: block;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       border-radius: 12px;
       border: 1px solid var(--line);
+      background: #fff;
+    }
+    .img-preview-remove {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 23px;
+      height: 23px;
+      padding: 0;
+      border-radius: 50%;
+      background: #fff;
+      color: #9c1f35;
+      line-height: 1;
     }
     button {
       border: 1px solid var(--line);
       background: var(--card);
       color: var(--ink);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 10px 13px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 650;
       cursor: pointer;
+      font-family: inherit;
+      transition: transform .18s ease, background .18s ease, color .18s ease;
     }
     .btn-primary {
       width: 100%;
-      background: var(--accent);
-      border-color: var(--accent);
+      background: linear-gradient(115deg, #b55f7a, #9f4d6a);
+      border-color: #a85170;
       color: #fff;
+      padding: 13px;
+      border-radius: 15px;
+      font-weight: 700;
+      box-shadow: 0 6px 15px rgba(165, 70, 105, .18);
+    }
+    .product-form-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .product-form-actions .btn-primary {
+      flex: 1;
+      width: auto;
+    }
+    .product-form-actions .btn-danger {
+      flex: 1;
+      padding: 13px;
+      font-size: 12px;
     }
     .btn-ok {
       background: var(--ok-bg);
@@ -188,12 +584,127 @@
       color: var(--muted);
       word-break: break-word;
     }
+    .category-icon-preview,
+    .category-name {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .category-icon-preview {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .category-icon-wrap {
+      display: inline-flex;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: var(--icon-bg, #f8e1e8);
+      color: var(--icon-color, #b85f79);
+    }
+    .category-icon-preview .category-icon-wrap {
+      width: 34px;
+      height: 34px;
+      flex-basis: 34px;
+    }
+    .category-icon {
+      width: 16px;
+      height: 16px;
+    }
+    .category-icon-preview .category-icon {
+      width: 20px;
+      height: 20px;
+    }
     .list-item {
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      background: #fcfafb;
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 9px;
+      background: linear-gradient(120deg, #fff 0%, #fff 75%, #fff9fb 100%);
+      box-shadow: 0 3px 10px rgba(112, 69, 87, .035);
+    }
+    .product-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 9px;
+    }
+    .product-list-grid > .msg {
+      grid-column: 1 / -1;
+    }
+    .product-list-image-wrap {
+      width: 100%;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      border-radius: 13px;
+      background: #fff5f8;
+      overflow: hidden;
+    }
+    .product-list-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+    .product-list-grid .list-item {
+      min-width: 0;
+      margin-top: 0;
+    }
+    .product-list-grid .product-list-card.stock-low {
+      border: 2px solid #dc2626;
+      background: #fef2f2;
+    }
+    .product-stock-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin-bottom: 6px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .product-stock-count.is-low {
+      color: #b91c1c;
+      font-weight: 800;
+    }
+    .product-post-brand {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .product-post-title,
+    .product-list-grid .list-meta {
+      overflow-wrap: anywhere;
+    }
+    .product-post-title {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .product-list-grid .product-row-actions {
+      width: 100%;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .product-list-grid .product-row-actions button {
+      min-width: 0;
+      flex: 1;
+      padding-inline: 5px;
+      font-size: 10.5px;
     }
     .list-top {
       display: flex;
@@ -216,50 +727,189 @@
     }
     .badge-new { background: var(--warn-bg); color: var(--warn-ink); }
     .badge-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .order-status-icon {
+      display: inline-flex;
+      margin-right: 4px;
+      color: #23824c;
+      vertical-align: middle;
+    }
+    .order-status-icon svg {
+      width: 14px;
+      height: 14px;
+    }
     .row-actions {
       display: flex;
       gap: 6px;
       margin-top: 8px;
       flex-wrap: wrap;
     }
+    .order-stage-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .order-stage-action svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+    }
+    .product-row-actions {
+      flex-wrap: nowrap;
+      margin-top: 0;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+    button:focus-visible, .link-btn:focus-visible {
+      outline: 3px solid rgba(165, 70, 105, .35);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .tab-btn:hover:not(.active) { background: #fff3f6; color: #925568; }
+      .warehouse-tab-btn:hover:not(.active) { background: #fff3f6; color: #925568; }
+      .link-btn:hover { background: #fbe8ee; }
+      .btn-primary:hover { background: linear-gradient(115deg, #a85170, #91415e); }
+    }
+    @media (max-width: 360px) {
+      .app-container { padding-inline: 14px; }
+      .head-nav { gap: 6px; }
+      .head-nav .head-nav-tab,
+      .head-nav .head-nav-link { gap: 3px; padding-inline: 4px; font-size: clamp(9px, 3vw, 10px); }
+      .head-nav .tab-icon,
+      .head-nav-icon { width: 14px; height: 14px; flex-basis: 14px; }
+      .head-nav .tab-icon svg,
+      .head-nav-icon svg { width: 14px; height: 14px; }
+      .card { padding: 13px; }
+      .tab-btn { gap: 7px; padding-inline: 8px; font-size: 11px; }
+    }
+    @media (min-width: 640px) {
+      .app-container { max-width: 960px; padding-inline: 24px; }
+      .product-list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1000px) {
+      .app-container { max-width: 1280px; padding: 24px 32px calc(48px + env(safe-area-inset-bottom)); }
+      .head { margin-top: 0; }
+      #tabProducts {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr);
+        grid-template-areas:
+          "heading products"
+          "form products"
+          "message products"
+          "send products"
+          "audience products";
+        column-gap: 28px;
+        align-items: start;
+      }
+      #tabProducts > h2 { grid-area: heading; }
+      #productForm { grid-area: form; min-width: 0; }
+      #productMsg { grid-area: message; }
+      #sendProductBotBtn { grid-area: send; margin-top: 8px; }
+      #botAudienceMsg { grid-area: audience; }
+      #productsList { grid-area: products; min-width: 0; }
+      .product-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+    @media (min-width: 1280px) {
+      .product-list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
   <div class="app-container">
     <header class="head">
-      <div>
-        <h1>Admin Panel</h1>
-        <p>Korea Cosmetic • Yangiyer & Xovos</p>
-      </div>
-      <a class="link-btn" href="/">Mini App</a>
+      <nav class="head-nav" aria-label="Admin panel navigatsiyasi">
+        <button class="tab-btn head-nav-tab active" data-tab="tabProducts" type="button">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3"></circle>
+              <path d="M3.5 19c.3-3.1 2.2-4.8 5.5-4.8s5.2 1.7 5.5 4.8M16 5.5a3 3 0 0 1 0 5.8M17 14.5c2.2.6 3.4 2.1 3.6 4.5"></path>
+            </svg>
+          </span>
+          <span>Admin Panel</span>
+        </button>
+        <button class="tab-btn head-nav-tab" data-tab="tabWarehouse" type="button">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 9 9-5 9 5v11H3z"></path>
+              <path d="M3 9h18M8 20v-6h8v6M7 11h.01M12 11h.01M17 11h.01"></path>
+            </svg>
+          </span>
+          <span>Ombor</span>
+        </button>
+        <a class="link-btn head-nav-link" href="/" aria-label="Mini App" title="Mini App">
+          <span class="head-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3.5" width="18" height="14" rx="2"></rect>
+              <path d="M8 21h8M12 17.5V21M14 8h4v4M18 8l-6 6"></path>
+            </svg>
+          </span>
+          <span>Mini App</span>
+        </a>
+      </nav>
     </header>
 
-    <div class="tg-bar">
-      <input id="adminTgId" type="text" inputmode="numeric" placeholder="Admin Telegram ID (ixtiyoriy)" />
-    </div>
-
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="tabProducts" type="button">1. Mahsulot</button>
-      <button class="tab-btn" data-tab="tabOrders" type="button">2. Buyurtma</button>
-      <button class="tab-btn" data-tab="tabAdmins" type="button">3. Adminlar</button>
+      <button class="tab-btn" data-tab="tabProducts" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 8h10l1 12H6L7 8z"></path>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2M9 13h6"></path>
+          </svg>
+        </span>
+        <span>Mahsulotlar</span>
+      </button>
+      <button class="tab-btn" data-tab="tabOrders" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 3.5h8l3 3V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2z"></path>
+            <path d="M14.5 3.5V7h3.5M9 11h6M9 14.5h6M9 18h3"></path>
+          </svg>
+        </span>
+        <span>Buyurtmalar</span>
+      </button>
+      <button class="tab-btn hidden" data-super-admin-only data-tab="tabAdmins" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="3"></circle>
+            <path d="M3.5 19c.3-3.1 2.2-4.8 5.5-4.8s5.2 1.7 5.5 4.8M16 5.5a3 3 0 0 1 0 5.8M17 14.5c2.2.6 3.4 2.1 3.6 4.5"></path>
+          </svg>
+        </span>
+        <span>Adminlar</span>
+      </button>
+      <button class="tab-btn" data-tab="tabCategories" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 12c-4.2 0-6.3-2.1-6.3-6.3C9.9 5.7 12 7.8 12 12z"></path>
+            <path d="M12 12c4.2 0 6.3-2.1 6.3-6.3C14.1 5.7 12 7.8 12 12z"></path>
+            <path d="M12 12c0 4.2-2.1 6.3-6.3 6.3C5.7 14.1 7.8 12 12 12z"></path>
+            <path d="M12 12c0 4.2 2.1 6.3 6.3 6.3 0-4.2-2.1-6.3-6.3-6.3z"></path>
+          </svg>
+        </span>
+        <span>Kategoriyalar</span>
+      </button>
     </nav>
 
     <!-- 1. MAHSULOT QO'SHISH -->
     <section id="tabProducts" class="card">
-      <h2>1. Mahsulot qo‘shish</h2>
+      <h2 id="productFormTitle">1. Mahsulot qo‘shish</h2>
+      <p id="productMatchNotice" class="product-match-notice hidden" role="status"></p>
       <form id="productForm" class="stack">
-        <div class="field">
-          <label>Mahsulot nomi (Sheets’dan qidiradi)</label>
+        <div class="field product-name-field">
+          <label>Mahsulot nomi</label>
           <input id="pName" type="text" required placeholder="Masalan: auna 345 krem" />
+          <div id="productSuggestions" class="product-suggestions hidden" role="listbox"
+            aria-label="O‘xshash mahsulotlar"></div>
         </div>
         <div class="row-2">
           <div class="field">
             <label>Ombordagi soni</label>
-            <input id="pQty" type="number" required readonly />
+            <input id="pQty" type="number" min="0" step="1" required />
           </div>
           <div class="field">
             <label>Narxi (so‘m)</label>
-            <input id="pPrice" type="number" required readonly />
+            <input id="pPrice" type="number" min="0" step="1" required />
           </div>
         </div>
         <div class="row-2">
@@ -275,28 +925,29 @@
         <div class="field">
           <label>Kategoriya</label>
           <select id="pCategory">
-            <option value="Toner">Toner</option>
-            <option value="Serum">Serum</option>
-            <option value="SPF">SPF</option>
-            <option value="Krem">Krem</option>
-            <option value="Barchasi">Barchasi</option>
+            <option value="" disabled selected>Kategoriyalar yuklanmoqda...</option>
           </select>
         </div>
         <div class="field">
-          <label>Mahsulot rasmi (xotiradan yuklash)</label>
-          <input id="pImgFile" type="file" accept="image/*" />
+          <label>Mahsulot rasmlari (bir nechta tanlash mumkin)</label>
+          <input id="pImgFile" type="file" accept="image/*" multiple />
           <input id="pImg" type="hidden" />
-          <img id="pImgPreview" class="img-preview" alt="" />
+          <div id="pImgPreviews" class="img-preview-list" aria-live="polite"></div>
         </div>
         <div class="field">
           <label>Mahsulotga ta’rif</label>
           <textarea id="pDesc" rows="3" placeholder="Tarkibi, qanday qo‘llanilishi..."></textarea>
         </div>
         <input id="pCode" type="hidden" />
-        <button type="submit" class="btn-primary">Saqlash</button>
+        <div class="product-form-actions">
+          <button id="productSaveBtn" type="submit" class="btn-primary">Saqlash</button>
+          <button id="cancelProductEditBtn" type="button" class="btn-danger" hidden>Bekor qilish</button>
+        </div>
       </form>
       <div id="productMsg" class="msg"></div>
-      <div id="productsList"><p class="msg">Yuklanmoqda...</p></div>
+      <button id="sendProductBotBtn" class="btn-ok" type="button" hidden>Botga xabar yuborish</button>
+      <div id="botAudienceMsg" class="msg"></div>
+      <div id="productsList" class="product-list-grid"><p class="msg">Yuklanmoqda...</p></div>
     </section>
 
     <!-- 2. BUYURTMALAR -->
@@ -326,7 +977,97 @@
       <div id="adminMsg" class="msg"></div>
       <div id="adminsList"><p class="msg">Yuklanmoqda...</p></div>
     </section>
+
+    <!-- 4. KATEGORIYALAR -->
+    <section id="tabCategories" class="card hidden">
+      <h2>4. Kategoriyalar</h2>
+      <form id="categoryForm" class="stack">
+        <div class="field">
+          <label>Yangi kategoriya nomi</label>
+          <input id="newCategoryName" type="text" required placeholder="Masalan: Essence" />
+        </div>
+        <div class="category-icon-preview" aria-live="polite">
+          <span id="categoryIconPreview"></span>
+          <span id="categoryIconStatus">Kategoriya nomini yozing — nafis ikonka avtomatik tanlanadi.</span>
+        </div>
+        <button type="submit" class="btn-primary">Kategoriya qo‘shish</button>
+      </form>
+      <div id="categoryMsg" class="msg"></div>
+      <div id="categoriesList"><p class="msg">Yuklanmoqda...</p></div>
+    </section>
+
+    <!-- 5. OMBOR -->
+    <section id="tabWarehouse" class="card hidden">
+      <div class="warehouse-title-row">
+        <h2>Ombor</h2>
+        <button id="openWarehouseIntake" class="warehouse-add-btn" type="button">+ Tovar qo‘shish</button>
+      </div>
+      <div class="warehouse-tabs" role="tablist" aria-label="Ombor bo‘limlari">
+        <button id="warehouseStockTab" class="warehouse-tab-btn active" type="button" role="tab"
+          aria-controls="warehouseStockPanel" aria-selected="true"
+          data-warehouse-panel="warehouseStockPanel">Qoldiqlar</button>
+        <button id="warehouseHistoryTab" class="warehouse-tab-btn" type="button" role="tab"
+          aria-controls="warehouseHistoryPanel" aria-selected="false"
+          data-warehouse-panel="warehouseHistoryPanel">Ombor tarixi</button>
+      </div>
+      <div id="warehouseStockPanel" role="tabpanel" aria-labelledby="warehouseStockTab">
+        <div id="warehouseStockList" class="warehouse-stock-list">
+          <p class="warehouse-empty">Qoldiqlar yuklanmoqda...</p>
+        </div>
+      </div>
+      <div id="warehouseHistoryPanel" class="hidden" role="tabpanel" aria-labelledby="warehouseHistoryTab">
+        <div id="warehouseHistoryList" class="warehouse-history-list">
+          <p class="warehouse-empty">Hozircha ombor tarixi mavjud emas</p>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <div id="warehouseIntakeModal" class="warehouse-intake-modal hidden"
+    role="dialog" aria-modal="true" aria-labelledby="warehouseIntakeTitle">
+    <div class="warehouse-intake-card">
+      <div class="warehouse-intake-header">
+        <h2 id="warehouseIntakeTitle">Tovar qo‘shish / kirim</h2>
+        <button id="closeWarehouseIntake" class="warehouse-intake-close" type="button"
+          aria-label="Yopish">&times;</button>
+      </div>
+      <form id="warehouseIntakeForm" class="stack">
+        <div class="field product-name-field">
+          <label for="warehouseProductName">Mahsulot nomi</label>
+          <input id="warehouseProductName" type="text" required autocomplete="off"
+            placeholder="Mahsulot nomini kiriting" />
+          <div id="warehouseProductSuggestions" class="product-suggestions hidden"
+            role="listbox" aria-label="Mavjud mahsulotlar"></div>
+        </div>
+        <p id="warehouseCurrentStock" class="warehouse-intake-current hidden"></p>
+        <div class="field">
+          <label id="warehouseQuantityLabel" for="warehouseQuantity">Qoldiq (soni)</label>
+          <input id="warehouseQuantity" type="number" min="0" step="1" required />
+        </div>
+        <div id="warehouseStockAdjustments" class="warehouse-stock-adjustments hidden"
+          aria-label="Qoldiqni tez o‘zgartirish">
+          <button type="button" data-stock-adjust="-1">-1</button>
+          <button type="button" data-stock-adjust="1">+1</button>
+          <button type="button" data-stock-adjust="5">+5</button>
+          <button type="button" data-stock-adjust="10">+10</button>
+        </div>
+        <div class="field">
+          <label for="warehousePrice">Narxi (so‘m)</label>
+          <input id="warehousePrice" type="number" min="1" step="1" required />
+        </div>
+        <div class="field">
+          <label for="warehouseNote">Izoh (ixtiyoriy)</label>
+          <textarea id="warehouseNote" rows="2" placeholder="Masalan: Yangi kirim"></textarea>
+        </div>
+        <p id="warehouseIntakeMessage" class="msg" role="status" aria-live="polite"></p>
+        <div class="warehouse-intake-actions">
+          <button id="cancelWarehouseIntake" type="button">Bekor qilish</button>
+          <button id="saveWarehouseIntake" type="submit" class="btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="adminToast" class="admin-toast hidden" role="status" aria-live="polite"></div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -334,20 +1075,59 @@
       try { tg.ready(); tg.expand(); } catch (e) {}
     }
 
-    const adminTgInput = document.getElementById("adminTgId");
     const nameInput = document.getElementById("pName");
     const codeInput = document.getElementById("pCode");
     const qtyInput = document.getElementById("pQty");
     const priceInput = document.getElementById("pPrice");
+    const brandInput = document.getElementById("pBrand");
+    const volumeInput = document.getElementById("pVolume");
+    const categoryInput = document.getElementById("pCategory");
+    const descriptionInput = document.getElementById("pDesc");
     const imgFileInput = document.getElementById("pImgFile");
     const imgUrlInput = document.getElementById("pImg");
-    const imgPreview = document.getElementById("pImgPreview");
+    const imgPreviews = document.getElementById("pImgPreviews");
+    const productSuggestionsEl = document.getElementById("productSuggestions");
+    const productMatchNotice = document.getElementById("productMatchNotice");
     const productMsg = document.getElementById("productMsg");
-    let lookupTimer = null;
-
-    if (tg?.initDataUnsafe?.user?.id && !adminTgInput.value) {
-      adminTgInput.value = String(tg.initDataUnsafe.user.id);
-    }
+    const productForm = document.getElementById("productForm");
+    const productFormTitle = document.getElementById("productFormTitle");
+    const productSaveBtn = document.getElementById("productSaveBtn");
+    const cancelProductEditBtn = document.getElementById("cancelProductEditBtn");
+    const sendProductBotBtn = document.getElementById("sendProductBotBtn");
+    const botAudienceMsg = document.getElementById("botAudienceMsg");
+    const warehouseIntakeModal = document.getElementById("warehouseIntakeModal");
+    const warehouseIntakeForm = document.getElementById("warehouseIntakeForm");
+    const warehouseProductName = document.getElementById("warehouseProductName");
+    const warehouseQuantity = document.getElementById("warehouseQuantity");
+    const warehousePrice = document.getElementById("warehousePrice");
+    const warehouseNote = document.getElementById("warehouseNote");
+    const warehouseIntakeTitle = document.getElementById("warehouseIntakeTitle");
+    const warehouseQuantityLabel = document.getElementById("warehouseQuantityLabel");
+    const warehouseCurrentStock = document.getElementById("warehouseCurrentStock");
+    const warehouseStockAdjustments = document.getElementById("warehouseStockAdjustments");
+    const warehouseStockList = document.getElementById("warehouseStockList");
+    const warehouseProductSuggestions = document.getElementById("warehouseProductSuggestions");
+    const warehouseIntakeMessage = document.getElementById("warehouseIntakeMessage");
+    const saveWarehouseIntakeBtn = document.getElementById("saveWarehouseIntake");
+    const adminToast = document.getElementById("adminToast");
+    let botUserCount = null;
+    let savedProductId = null;
+    let savedProductName = "";
+    let editingProductId = null;
+    let selectedProductId = null;
+    let adminProductsById = new Map();
+    let productImages = [];
+    let productSearchResults = [];
+    let productSearchTimer = null;
+    let productSearchSequence = 0;
+    let selectedWarehouseProduct = null;
+    let warehouseSearchResults = [];
+    let warehouseSearchTimer = null;
+    let warehouseSearchSequence = 0;
+    let warehouseProductsById = new Map();
+    let warehouseEditMode = false;
+    let editingWarehouseProductId = null;
+    let adminToastTimer = null;
 
     function esc(v) {
       return String(v ?? "")
@@ -357,80 +1137,511 @@
         .replace(/"/g, "&quot;");
     }
 
-    function fmtPrice(n) {
-      return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+    function parseNum(v) {
+      if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+      const cleaned = String(v ?? "").replace(/[^\d.-]/g, "");
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
     }
+
+    function normalizeStockAndPrice(rawStock, rawPrice) {
+      const stockQty = Math.max(0, Math.round(parseNum(rawStock)));
+      const price = Math.max(0, Math.round(parseNum(rawPrice)));
+      return { stockQty, price };
+    }
+
+    function fmtPrice(n) {
+      return Math.round(parseNum(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+    }
+
+    function normalizeVolume(value) {
+      const volume = String(value ?? "").trim();
+      const milliliterValue = volume.match(/^(\d+(?:[.,]\d+)?)\s*ml$/i);
+      if (milliliterValue) return `${milliliterValue[1]} ml`;
+      if (/^\d+(?:[.,]\d+)?$/.test(volume)) return `${volume} ml`;
+      return volume;
+    }
+
+    function renderProductImagePreviews() {
+      imgUrlInput.value = productImages[0] || "";
+      imgPreviews.innerHTML = productImages.map((url, index) => `
+        <div class="img-preview-item">
+          <img class="img-preview" src="${esc(url)}" alt="Mahsulot rasmi ${index + 1}" />
+          <button class="img-preview-remove" type="button" data-remove-image="${index}"
+            aria-label="${index + 1}-rasmni olib tashlash">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function clearProductSuggestions() {
+      productSearchSequence += 1;
+      clearTimeout(productSearchTimer);
+      productSearchTimer = null;
+      productSearchResults = [];
+      productSuggestionsEl.innerHTML = "";
+      productSuggestionsEl.classList.add("hidden");
+    }
+
+    function clearProductMatch() {
+      selectedProductId = null;
+      productMatchNotice.textContent = "";
+      productMatchNotice.classList.add("hidden");
+      clearProductSuggestions();
+    }
+
+    function selectExistingProduct(product) {
+      selectedProductId = Number(product.id);
+      nameInput.value = product.name || "";
+      codeInput.value = product.code || "";
+      const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+      qtyInput.value = String(stockQty);
+      priceInput.value = String(price);
+      brandInput.value = product.brand || "";
+      volumeInput.value = normalizeVolume(product.volume || "");
+
+      const category = String(product.category || "").trim();
+      if (category && !Array.from(categoryInput.options).some(option => option.value === category)) {
+        categoryInput.add(new Option(category, category));
+      }
+      if (category) categoryInput.value = category;
+      descriptionInput.value = product.description || "";
+
+      productImages = Array.isArray(product.image_urls)
+        ? product.image_urls.filter(url => typeof url === "string" && url.trim())
+        : [];
+      if (!productImages.length && product.image_url) productImages = [product.image_url];
+      renderProductImagePreviews();
+      imgFileInput.value = "";
+      clearProductSuggestions();
+      productMatchNotice.textContent =
+        `Mavjud mahsulot tanlandi (ID #${selectedProductId}). Saqlash yangilash sifatida ishlaydi`;
+      productMatchNotice.classList.remove("hidden");
+    }
+
+    async function searchExistingProducts(query) {
+      const requestSequence = ++productSearchSequence;
+      try {
+        const res = await fetch(
+          `/api/admin/products/search?q=${encodeURIComponent(query)}`,
+          { headers: adminHeaders(), cache: "no-store" },
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        if (requestSequence !== productSearchSequence || nameInput.value.trim() !== query) return;
+
+        const products = Array.isArray(data.products) ? data.products : [];
+        const exactMatch = products.find(
+          product => String(product.name || "").trim().toLocaleLowerCase() === query.toLocaleLowerCase(),
+        );
+        if (exactMatch) {
+          selectExistingProduct(exactMatch);
+          return;
+        }
+        productSearchResults = products;
+        productSuggestionsEl.innerHTML = products.map(product => {
+          const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+          return `
+            <button class="product-suggestion" type="button" role="option"
+              aria-selected="false" data-product-id="${Number(product.id)}">
+              ${esc(product.name)} — ${stockQty} ta — ${esc(fmtPrice(price))}
+            </button>
+          `;
+        }).join("");
+        productSuggestionsEl.classList.toggle("hidden", products.length === 0);
+      } catch (error) {
+        if (requestSequence !== productSearchSequence) return;
+        productSuggestionsEl.innerHTML =
+          `<p class="product-suggestion-empty">Mahsulotlar qidirilmadi: ${esc(error.message)}</p>`;
+        productSuggestionsEl.classList.remove("hidden");
+      }
+    }
+
+    nameInput.addEventListener("input", () => {
+      clearProductSuggestions();
+      if (editingProductId !== null) return;
+      const query = nameInput.value.trim();
+      if (query.length < 2) return;
+      productSearchTimer = setTimeout(() => searchExistingProducts(query), 250);
+    });
+
+    productSuggestionsEl.addEventListener("click", event => {
+      const option = event.target.closest("[data-product-id]");
+      if (!option) return;
+      const product = productSearchResults.find(
+        item => Number(item.id) === Number(option.dataset.productId),
+      );
+      if (product) selectExistingProduct(product);
+    });
+
+    let adminAccessToken = "";
 
     function adminHeaders() {
-      const tgId = adminTgInput.value.trim();
-      return tgId ? { "X-Telegram-Id": tgId } : {};
+      return adminAccessToken
+        ? { "X-Admin-Access-Token": adminAccessToken }
+        : {};
     }
 
-    function lookupFromSheets() {
-      const q = nameInput.value.trim();
-      clearTimeout(lookupTimer);
-
-      if (!q) {
-        codeInput.value = "";
-        qtyInput.value = "";
-        priceInput.value = "";
-        productMsg.textContent = "";
-        return;
+    async function loadBotUserCount() {
+      try {
+        const res = await fetch(`/api/admin/bot-users/count?t=${Date.now()}`, {
+          headers: adminHeaders(),
+          cache: "no-store",
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        botUserCount = Number(data.active_users) || 0;
+        botAudienceMsg.textContent =
+          `Xabar oluvchilar: ${botUserCount} nafar faol bot foydalanuvchisi. /stop bilan xabarlarni o‘chirish mumkin.`;
+      } catch (error) {
+        botUserCount = null;
+        botAudienceMsg.textContent = `Bot foydalanuvchilari soni olinmadi: ${error.message}`;
       }
-
-      lookupTimer = setTimeout(async () => {
-        try {
-          const res = await fetch(`/api/sheets/lookup?name=${encodeURIComponent(q)}`, { cache: "no-store" });
-          const data = await res.json();
-          if (data.found) {
-            codeInput.value = data.code || "";
-            qtyInput.value = Number(data.stock_qty || 0);
-            priceInput.value = Number(data.price || 0);
-            productMsg.textContent = `Sheets’dan topildi: ${data.name} (${data.stock_qty} ta, ${fmtPrice(data.price)})`;
-          } else {
-            codeInput.value = "";
-            qtyInput.value = "";
-            priceInput.value = "";
-            productMsg.textContent = "Sheets’da bu nom bo‘yicha tovar topilmadi.";
-          }
-        } catch (e) {
-          productMsg.textContent = `Qidiruvda xato: ${e.message}`;
-        }
-      }, 450);
     }
-
-    nameInput.addEventListener("input", lookupFromSheets);
-    nameInput.addEventListener("change", lookupFromSheets);
 
     imgFileInput.addEventListener("change", async () => {
-      const file = imgFileInput.files[0];
-      if (!file) {
-        imgUrlInput.value = "";
-        imgPreview.style.display = "none";
+      const files = Array.from(imgFileInput.files || []);
+      if (!files.length) return;
+
+      const uploadedUrls = [];
+      imgFileInput.disabled = true;
+      productMsg.textContent = `${files.length} ta rasm yuklanmoqda...`;
+
+      try {
+        for (const [index, file] of files.entries()) {
+          const formData = new FormData();
+          formData.append("file", file);
+          const res = await fetch("/api/admin/upload-image", {
+            method: "POST",
+            headers: adminHeaders(),
+            body: formData,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.url) {
+            throw new Error(data.detail || `HTTP ${res.status}`);
+          }
+          uploadedUrls.push(data.url);
+          productMsg.textContent = `Rasmlar yuklanmoqda: ${index + 1}/${files.length}`;
+        }
+        productImages = [...new Set([...productImages, ...uploadedUrls])];
+        renderProductImagePreviews();
+        productMsg.textContent = `${uploadedUrls.length} ta rasm yuklandi.`;
+      } catch (error) {
+        productImages = [...new Set([...productImages, ...uploadedUrls])];
+        renderProductImagePreviews();
+        productMsg.textContent = uploadedUrls.length
+          ? `${uploadedUrls.length} ta rasm yuklandi, qolganida xato: ${error.message}`
+          : `Rasm yuklanmadi: ${error.message}`;
+      } finally {
+        imgFileInput.disabled = false;
+        imgFileInput.value = "";
+      }
+    });
+
+    imgPreviews.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-image]");
+      if (!button) return;
+      const index = Number(button.dataset.removeImage);
+      if (!Number.isInteger(index) || index < 0 || index >= productImages.length) return;
+      productImages.splice(index, 1);
+      renderProductImagePreviews();
+    });
+
+    async function loadWarehouseStock() {
+      const box = warehouseStockList;
+      try {
+        const res = await fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const products = Array.isArray(data.products) ? data.products : [];
+        warehouseProductsById = new Map(
+          products.map(product => [Number(product.id), product]),
+        );
+        const sortedProducts = products
+          .map((product, index) => ({ product, index }))
+          .sort((a, b) => {
+            const stockA = normalizeStockAndPrice(a.product.stock, 0).stockQty;
+            const stockB = normalizeStockAndPrice(b.product.stock, 0).stockQty;
+            const lowA = stockA < 3;
+            const lowB = stockB < 3;
+            if (lowA !== lowB) return lowA ? -1 : 1;
+            if (lowA && stockA !== stockB) return stockA - stockB;
+            return a.index - b.index;
+          })
+          .map(({ product }) => product);
+
+        if (!sortedProducts.length) {
+          box.innerHTML = `<p class="warehouse-empty">Hozircha mahsulot yo‘q.</p>`;
+          return;
+        }
+
+        box.innerHTML = `
+          <div class="warehouse-stock-heading" aria-hidden="true">
+            <span>Mahsulot</span><span>Qoldiq</span><span>Narx</span><span></span>
+          </div>
+          ${sortedProducts.map(product => {
+            const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+            return `
+              <button type="button" class="warehouse-stock-row${stockQty < 3 ? " is-low" : ""}"
+                data-edit-stock-id="${Number(product.id)}"
+                aria-label="${esc(product.name)} mahsulotini tahrirlash">
+                <span class="warehouse-stock-name">${esc(product.name)}</span>
+                <span class="warehouse-stock-quantity">${stockQty} ta</span>
+                <span class="warehouse-stock-price">${fmtPrice(price)}</span>
+                <span class="warehouse-stock-edit-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                  </svg>
+                </span>
+              </button>
+            `;
+          }).join("")}
+        `;
+      } catch (error) {
+        warehouseProductsById = new Map();
+        box.innerHTML = `<p class="warehouse-empty">Qoldiqlar yuklanmadi: ${esc(error.message)}</p>`;
+      }
+    }
+
+    async function loadWarehouseHistory() {
+      const box = document.getElementById("warehouseHistoryList");
+      try {
+        const res = await fetch(`/api/admin/stock-logs?t=${Date.now()}`, {
+          headers: adminHeaders(),
+          cache: "no-store",
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        const logs = Array.isArray(data.logs) ? data.logs : [];
+        if (!logs.length) {
+          box.innerHTML = `<p class="warehouse-empty">Hozircha ombor tarixi mavjud emas</p>`;
+          return;
+        }
+        box.innerHTML = logs.map(log => `
+          <article class="warehouse-history-item">
+            <div class="warehouse-history-head">
+              <strong>${esc(log.product_name)} (#${Number(log.product_id)})</strong>
+              <time class="warehouse-history-date">${esc(log.created_at)}</time>
+            </div>
+            <p>Qoldiq: ${Number(log.previous_stock)} → ${Number(log.new_stock)} ta</p>
+            <p>Narx: ${esc(fmtPrice(log.previous_price))} → ${esc(fmtPrice(log.new_price))}</p>
+            <p>Sabab: ${esc(log.reason || "—")}</p>
+          </article>
+        `).join("");
+      } catch (error) {
+        box.innerHTML = `<p class="warehouse-empty">Ombor tarixi yuklanmadi: ${esc(error.message)}</p>`;
+      }
+    }
+
+    function clearWarehouseProductSuggestions() {
+      warehouseSearchSequence += 1;
+      clearTimeout(warehouseSearchTimer);
+      warehouseSearchTimer = null;
+      warehouseSearchResults = [];
+      warehouseProductSuggestions.innerHTML = "";
+      warehouseProductSuggestions.classList.add("hidden");
+    }
+
+    function openWarehouseIntakeModal() {
+      warehouseIntakeForm.reset();
+      warehouseEditMode = false;
+      editingWarehouseProductId = null;
+      selectedWarehouseProduct = null;
+      warehouseIntakeTitle.textContent = "Tovar qo‘shish / kirim";
+      warehouseQuantityLabel.textContent = "Qoldiq (soni)";
+      warehouseCurrentStock.textContent = "";
+      warehouseCurrentStock.classList.add("hidden");
+      warehouseStockAdjustments.classList.add("hidden");
+      warehouseNote.placeholder = "Masalan: Yangi kirim";
+      saveWarehouseIntakeBtn.textContent = "Saqlash";
+      warehouseIntakeMessage.textContent = "";
+      clearWarehouseProductSuggestions();
+      warehouseIntakeModal.classList.remove("hidden");
+      warehouseProductName.focus();
+    }
+
+    function openWarehouseEditModal(product) {
+      const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+      warehouseIntakeForm.reset();
+      warehouseEditMode = true;
+      editingWarehouseProductId = Number(product.id);
+      selectedWarehouseProduct = null;
+      warehouseIntakeTitle.textContent = `Tahrirlash: ${product.name || "Mahsulot"}`;
+      warehouseProductName.value = product.name || "";
+      warehouseQuantityLabel.textContent = "Qoldiq (soni)";
+      warehouseQuantity.value = String(stockQty);
+      warehousePrice.value = String(price);
+      warehouseCurrentStock.textContent = "";
+      warehouseCurrentStock.classList.add("hidden");
+      warehouseStockAdjustments.classList.remove("hidden");
+      warehouseNote.placeholder = "Masalan: Sanoqdan keyin tuzatildi";
+      saveWarehouseIntakeBtn.textContent = "Saqlash";
+      warehouseIntakeMessage.textContent = "";
+      clearWarehouseProductSuggestions();
+      warehouseIntakeModal.classList.remove("hidden");
+      warehouseQuantity.focus();
+    }
+
+    function closeWarehouseIntakeModal() {
+      warehouseIntakeModal.classList.add("hidden");
+      clearWarehouseProductSuggestions();
+    }
+
+    function showAdminToast(message) {
+      adminToast.textContent = message;
+      adminToast.classList.remove("hidden");
+      clearTimeout(adminToastTimer);
+      adminToastTimer = setTimeout(() => adminToast.classList.add("hidden"), 2800);
+    }
+
+    async function searchWarehouseProducts(query) {
+      const requestSequence = ++warehouseSearchSequence;
+      try {
+        const res = await fetch(
+          `/api/admin/products/search?q=${encodeURIComponent(query)}`,
+          { headers: adminHeaders(), cache: "no-store" },
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        if (
+          requestSequence !== warehouseSearchSequence ||
+          query !== warehouseProductName.value.trim()
+        ) return;
+        warehouseSearchResults = Array.isArray(data.products) ? data.products : [];
+        warehouseProductSuggestions.innerHTML = warehouseSearchResults.map(product => {
+          const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+          return `
+            <button class="product-suggestion" type="button" role="option"
+              aria-selected="false" data-warehouse-product-id="${Number(product.id)}">
+              ${esc(product.name)} — ${stockQty} ta — ${esc(fmtPrice(price))}
+            </button>
+          `;
+        }).join("");
+        warehouseProductSuggestions.classList.toggle(
+          "hidden",
+          warehouseSearchResults.length === 0,
+        );
+      } catch (error) {
+        if (requestSequence !== warehouseSearchSequence) return;
+        warehouseProductSuggestions.innerHTML =
+          `<p class="product-suggestion-empty">Mahsulotlar qidirilmadi: ${esc(error.message)}</p>`;
+        warehouseProductSuggestions.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("openWarehouseIntake").addEventListener(
+      "click",
+      openWarehouseIntakeModal,
+    );
+    warehouseStockList.addEventListener("click", event => {
+      const row = event.target.closest("[data-edit-stock-id]");
+      if (!row) return;
+      const product = warehouseProductsById.get(Number(row.dataset.editStockId));
+      if (product) openWarehouseEditModal(product);
+    });
+    document.getElementById("closeWarehouseIntake").addEventListener(
+      "click",
+      closeWarehouseIntakeModal,
+    );
+    document.getElementById("cancelWarehouseIntake").addEventListener(
+      "click",
+      closeWarehouseIntakeModal,
+    );
+    warehouseIntakeModal.addEventListener("click", event => {
+      if (event.target === warehouseIntakeModal) closeWarehouseIntakeModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !warehouseIntakeModal.classList.contains("hidden")) {
+        closeWarehouseIntakeModal();
+      }
+    });
+    warehouseProductName.addEventListener("input", () => {
+      if (warehouseEditMode) {
+        clearWarehouseProductSuggestions();
+        return;
+      }
+      selectedWarehouseProduct = null;
+      warehouseQuantityLabel.textContent = "Qoldiq (soni)";
+      warehouseCurrentStock.textContent = "";
+      warehouseCurrentStock.classList.add("hidden");
+      warehouseQuantity.value = "";
+      warehousePrice.value = "";
+      clearWarehouseProductSuggestions();
+      const query = warehouseProductName.value.trim();
+      if (query.length < 2) return;
+      warehouseSearchTimer = setTimeout(() => searchWarehouseProducts(query), 250);
+    });
+    warehouseProductSuggestions.addEventListener("click", event => {
+      const option = event.target.closest("[data-warehouse-product-id]");
+      if (!option) return;
+      const product = warehouseSearchResults.find(
+        item => Number(item.id) === Number(option.dataset.warehouseProductId),
+      );
+      if (!product) return;
+      selectedWarehouseProduct = product;
+      warehouseProductName.value = product.name || "";
+      warehouseQuantityLabel.textContent = "Kirim miqdori (mavjud qoldiqqa qo‘shiladi)";
+      warehouseQuantity.value = "0";
+      const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+      warehousePrice.value = price > 0 ? String(price) : "";
+      warehouseCurrentStock.textContent =
+        `Hozirgi qoldiq: ${stockQty} ta. Kiritilgan miqdor unga qo‘shiladi.`;
+      warehouseCurrentStock.classList.remove("hidden");
+      warehouseIntakeMessage.textContent = "";
+      clearWarehouseProductSuggestions();
+    });
+    warehouseStockAdjustments.addEventListener("click", event => {
+      const button = event.target.closest("[data-stock-adjust]");
+      if (!button) return;
+      const adjustment = Number(button.dataset.stockAdjust);
+      const currentStock = Number(warehouseQuantity.value);
+      warehouseQuantity.value = String(Math.max(0, (Number.isInteger(currentStock) ? currentStock : 0) + adjustment));
+    });
+    warehouseIntakeForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const stock = Number(warehouseQuantity.value);
+      const price = Number(warehousePrice.value);
+      if (!Number.isInteger(stock) || stock < 0) {
+        warehouseIntakeMessage.textContent = "Qoldiq butun son va 0 dan kam bo‘lmasin.";
+        return;
+      }
+      if (!Number.isInteger(price) || price <= 0) {
+        warehouseIntakeMessage.textContent = "Narx 0 dan katta butun son bo‘lishi kerak.";
         return;
       }
 
-      const formData = new FormData();
-      formData.append("file", file);
-      productMsg.textContent = "Rasm yuklanmoqda...";
-
+      saveWarehouseIntakeBtn.disabled = true;
+      warehouseIntakeMessage.textContent = "Saqlanmoqda...";
       try {
-        const res = await fetch("/api/admin/upload-image", {
-          method: "POST",
-          headers: adminHeaders(),
-          body: formData,
+        const isEdit = warehouseEditMode;
+        const endpoint = isEdit
+          ? `/api/admin/warehouse/products/${editingWarehouseProductId}`
+          : "/api/admin/warehouse/intake";
+        const res = await fetch(endpoint, {
+          method: isEdit ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({
+            ...(isEdit ? {} : {
+              product_id: selectedWarehouseProduct ? Number(selectedWarehouseProduct.id) : null,
+            }),
+            name: warehouseProductName.value.trim(),
+            stock,
+            price,
+            note: warehouseNote.value.trim(),
+          }),
         });
-        const data = await res.json();
-        if (res.ok && data.url) {
-          imgUrlInput.value = data.url;
-          imgPreview.src = data.url;
-          imgPreview.style.display = "block";
-          productMsg.textContent = "Rasm yuklandi!";
-        } else {
-          productMsg.textContent = `Rasm xatosi: ${data.detail || res.status}`;
-        }
-      } catch (e) {
-        productMsg.textContent = `Rasm yuklanmadi: ${e.message}`;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        closeWarehouseIntakeModal();
+        await Promise.all([loadWarehouseStock(), loadWarehouseHistory()]);
+        const successMessage = isEdit
+          ? "Ombor ma’lumotlari yangilandi."
+          : data.created ? "Yangi tovar omborga qo‘shildi." : "Omborga kirim saqlandi.";
+        showAdminToast(successMessage);
+      } catch (error) {
+        warehouseIntakeMessage.textContent = `Saqlashda xato: ${error.message}`;
+      } finally {
+        saveWarehouseIntakeBtn.disabled = false;
       }
     });
 
@@ -439,50 +1650,181 @@
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
-        ["tabProducts", "tabOrders", "tabAdmins"].forEach(id => {
+        ["tabProducts", "tabOrders", "tabAdmins", "tabCategories", "tabWarehouse"].forEach(id => {
           document.getElementById(id).classList.toggle("hidden", id !== target);
         });
         if (target === "tabOrders") loadOrders();
         if (target === "tabAdmins") loadAdmins();
+        if (target === "tabCategories") loadCategories();
+        if (target === "tabWarehouse") loadWarehouseStock();
       });
     });
+
+    document.querySelectorAll(".warehouse-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const panelId = btn.dataset.warehousePanel;
+        document.querySelectorAll(".warehouse-tab-btn").forEach(tab => {
+          const isActive = tab === btn;
+          tab.classList.toggle("active", isActive);
+          tab.setAttribute("aria-selected", String(isActive));
+        });
+        ["warehouseStockPanel", "warehouseHistoryPanel"].forEach(id => {
+          document.getElementById(id).classList.toggle("hidden", id !== panelId);
+        });
+        if (panelId === "warehouseStockPanel") loadWarehouseStock();
+        if (panelId === "warehouseHistoryPanel") loadWarehouseHistory();
+      });
+    });
+
+    function renderAdminProducts() {
+      const box = document.getElementById("productsList");
+      const list = [...adminProductsById.values()]
+        .map((product, index) => ({ product, index }))
+        .sort((a, b) => {
+          const stockA = normalizeStockAndPrice(a.product.stock, 0).stockQty;
+          const stockB = normalizeStockAndPrice(b.product.stock, 0).stockQty;
+          const lowA = stockA < 3;
+          const lowB = stockB < 3;
+          if (lowA !== lowB) return lowA ? -1 : 1;
+          if (lowA && stockA !== stockB) return stockA - stockB;
+          return a.index - b.index;
+        })
+        .map(({ product }) => product);
+      if (!list.length) {
+        box.innerHTML = `<p class="msg">Hali mahsulot qo‘shilmagan.</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map(p => {
+        const { stockQty, price } = normalizeStockAndPrice(p.stock, p.price);
+        const isLowStock = stockQty < 3;
+        const stockBadge = isLowStock
+          ? `<span class="product-stock-badge">${stockQty === 0 ? "Tugagan" : "Kam qolgan"}</span>`
+          : "";
+        return `
+          <div class="list-item product-list-card${isLowStock ? " stock-low" : ""}">
+            ${stockBadge}
+            ${p.image_url ? `
+              <div class="product-list-image-wrap">
+                <img class="product-list-image" src="${esc(p.image_url)}" alt="${esc(p.name)}"
+                  onerror="this.parentElement.style.display='none'" />
+              </div>
+            ` : ""}
+            <div class="product-post-brand">${esc(p.brand || "-")}</div>
+            <strong class="product-post-title">${esc(p.name)}</strong>
+            <div class="list-meta">${esc(normalizeVolume(p.volume || "-"))} • <span class="product-stock-count${isLowStock ? " is-low" : ""}">${stockQty} ta</span> • ${fmtPrice(price)}</div>
+            <div class="row-actions product-row-actions">
+              <button class="btn-ok" onclick="editProduct(${Number(p.id)})">Tahrirlash</button>
+              <button class="btn-danger" onclick="deleteProduct(${Number(p.id)})">O‘chirish</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
     async function loadProducts() {
       const box = document.getElementById("productsList");
       try {
-        const res = await fetch("/api/products", { cache: "no-store" });
+        const res = await fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         const list = Array.isArray(data.products) ? data.products : [];
-        if (!list.length) {
-          box.innerHTML = `<p class="msg">Hali mahsulot qo‘shilmagan.</p>`;
-          return;
-        }
-        box.innerHTML = list.map(p => `
-          <div class="list-item">
-            <div class="list-top">
-              <strong>${esc(p.name)}</strong>
-              <button class="btn-danger" onclick="deleteProduct(${p.id})">O‘chirish</button>
-            </div>
-            <div class="list-meta">${esc(p.brand || "-")} • ${esc(p.volume || "-")} • ${Number(p.stock_qty || 0)} ta • ${fmtPrice(p.price)}</div>
-          </div>
-        `).join("");
+        adminProductsById = new Map(list.map(product => [Number(product.id), product]));
+        renderAdminProducts();
       } catch (e) {
         box.innerHTML = `<p class="msg">Xato: ${esc(e.message)}</p>`;
       }
     }
 
-    document.getElementById("productForm").addEventListener("submit", async (e) => {
+    function clearProductEditState() {
+      editingProductId = null;
+      productFormTitle.textContent = "1. Mahsulot qo‘shish";
+      productSaveBtn.textContent = "Saqlash";
+      cancelProductEditBtn.hidden = true;
+    }
+
+    function resetProductForm() {
+      productForm.reset();
+      clearProductMatch();
+      codeInput.value = "";
+      qtyInput.value = "";
+      priceInput.value = "";
+      imgUrlInput.value = "";
+      imgFileInput.value = "";
+      productImages = [];
+      renderProductImagePreviews();
+      clearProductEditState();
+    }
+
+    function editProduct(id) {
+      const product = adminProductsById.get(Number(id));
+      if (!product) {
+        productMsg.textContent = "Mahsulot ma’lumotlari topilmadi. Ro‘yxatni yangilang.";
+        return;
+      }
+
+      editingProductId = Number(product.id);
+      clearProductMatch();
+      savedProductId = null;
+      savedProductName = "";
+      sendProductBotBtn.hidden = true;
+      nameInput.value = product.name || "";
+      codeInput.value = product.code || "";
+      const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+      qtyInput.value = String(stockQty);
+      priceInput.value = String(price);
+      brandInput.value = product.brand || "";
+      volumeInput.value = normalizeVolume(product.volume || "");
+      const category = product.category || "Barchasi";
+      if (![...categoryInput.options].some(option => option.value === category)) {
+        categoryInput.add(new Option(category, category));
+      }
+      categoryInput.value = category;
+      productImages = Array.isArray(product.image_urls)
+        ? product.image_urls.filter(url => typeof url === "string" && url.trim())
+        : [];
+      if (!productImages.length && product.image_url) {
+        productImages = [product.image_url];
+      }
+      renderProductImagePreviews();
+      imgFileInput.value = "";
+      descriptionInput.value = product.description || "";
+      productFormTitle.textContent = "Mahsulotni tahrirlash";
+      productSaveBtn.textContent = "O‘zgarishni saqlash";
+      cancelProductEditBtn.hidden = false;
+      productMsg.textContent = `"${product.name}" ma’lumotlarini o‘zgartirib saqlang.`;
+      productForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    cancelProductEditBtn.addEventListener("click", () => {
+      resetProductForm();
+      savedProductId = null;
+      savedProductName = "";
+      sendProductBotBtn.hidden = true;
+      productMsg.textContent = "Tahrirlash bekor qilindi.";
+    });
+
+    productForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const wasEditing = editingProductId !== null;
+      const wasUpdatingExisting = wasEditing || selectedProductId !== null;
+      savedProductId = null;
+      savedProductName = "";
+      sendProductBotBtn.hidden = true;
+      const { stockQty, price } = normalizeStockAndPrice(qtyInput.value, priceInput.value);
+      const volume = normalizeVolume(volumeInput.value);
+      volumeInput.value = volume;
       const payload = {
+        product_id: editingProductId ?? selectedProductId,
         code: codeInput.value.trim(),
         name: nameInput.value.trim(),
-        stock_qty: Number(qtyInput.value || 0),
-        price: Number(priceInput.value || 0),
-        brand: document.getElementById("pBrand").value.trim(),
-        volume: document.getElementById("pVolume").value.trim(),
-        category: document.getElementById("pCategory").value,
-        image_url: imgUrlInput.value.trim(),
-        description: document.getElementById("pDesc").value.trim(),
+        stock: stockQty,
+        price,
+        brand: brandInput.value.trim(),
+        volume,
+        category: categoryInput.value,
+        image_url: productImages[0] || "",
+        image_urls: productImages,
+        description: descriptionInput.value.trim(),
       };
       const res = await fetch("/api/admin/products", {
         method: "POST",
@@ -490,13 +1832,16 @@
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        productMsg.textContent = "Mahsulot saqlandi!";
-        e.target.reset();
-        codeInput.value = "";
-        qtyInput.value = "";
-        priceInput.value = "";
-        imgUrlInput.value = "";
-        imgPreview.style.display = "none";
+        const data = await res.json();
+        savedProductId = data.product_id;
+        savedProductName = payload.name;
+        sendProductBotBtn.hidden = stockQty <= 0;
+        const saveMessage = wasUpdatingExisting ? "Mavjud mahsulot yangilandi." : "Mahsulot saqlandi.";
+        productMsg.textContent = stockQty > 0
+          ? `${saveMessage} Botga xabar yuborish alohida tasdiq bilan amalga oshadi.`
+          : `${saveMessage} Omborda qolmagani uchun bot xabari yuborish tugmasi ko‘rsatilmaydi.`;
+        resetProductForm();
+        await loadBotUserCount();
         loadProducts();
       } else {
         const err = await res.json().catch(() => ({}));
@@ -504,15 +1849,88 @@
       }
     });
 
+    sendProductBotBtn.addEventListener("click", async () => {
+      if (!savedProductId) {
+        productMsg.textContent = "Avval mahsulotni saqlang.";
+        return;
+      }
+
+      await loadBotUserCount();
+      if (botUserCount === null) {
+        productMsg.textContent = "Bot foydalanuvchilari soni olinmadi. Qayta urinib ko‘ring.";
+        return;
+      }
+      if (!botUserCount) {
+        productMsg.textContent = "Xabar oluvchi yo‘q. Foydalanuvchilar botda /start qilishi kerak.";
+        return;
+      }
+      if (!window.confirm(
+        `"${savedProductName}" haqida ${botUserCount} nafar bot foydalanuvchisiga xabar yuborilsinmi?`
+      )) return;
+
+      sendProductBotBtn.disabled = true;
+      productMsg.textContent = "Xabarlar yuborilmoqda...";
+      try {
+        const res = await fetch(`/api/admin/products/${savedProductId}/notify`, {
+          method: "POST",
+          headers: adminHeaders(),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        if (data.skipped) {
+          productMsg.textContent = data.error || "Bot xabari yuborilmadi.";
+        } else {
+          productMsg.textContent =
+            `Bot xabari ${data.sent}/${data.total} foydalanuvchiga yuborildi.` +
+            (data.error ? ` ${data.error}` : "");
+          if (data.ok) sendProductBotBtn.hidden = true;
+        }
+        await loadBotUserCount();
+      } catch (error) {
+        productMsg.textContent = `Xabar yuborishda xato: ${error.message}`;
+      } finally {
+        sendProductBotBtn.disabled = false;
+      }
+    });
+
     async function deleteProduct(id) {
+      if (editingProductId === Number(id)) {
+        resetProductForm();
+        savedProductId = null;
+        savedProductName = "";
+        sendProductBotBtn.hidden = true;
+      }
       await fetch(`/api/admin/products/${id}`, { method: "DELETE", headers: adminHeaders() });
       loadProducts();
     }
 
+    const ORDER_STAGE_BUTTONS = [
+      {
+        status: "accepted",
+        label: "Qabul qilindi",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path></svg>',
+      },
+      {
+        status: "preparing",
+        label: "Tayyorlayapman",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z"></path><path d="M3 12l9 4 9-4M3 17l9 4 9-4M12 11v9"></path></svg>',
+      },
+      {
+        status: "shipped",
+        label: "Kuryerga berish",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h12v11H3z"></path><path d="M15 11h4l3 3v4h-7zM15 14h6"></path><circle cx="7.5" cy="18" r="1.5"></circle><circle cx="18.5" cy="18" r="1.5"></circle></svg>',
+      },
+      {
+        status: "completed",
+        label: "Yetkazildi",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path></svg>',
+      },
+    ];
+
     async function loadOrders() {
       const box = document.getElementById("ordersList");
       try {
-        const res = await fetch("/api/admin/orders", { headers: adminHeaders(), cache: "no-store" });
+        const res = await fetch(`/api/admin/orders?t=${Date.now()}`, { headers: adminHeaders(), cache: "no-store" });
         const data = await res.json();
         const list = Array.isArray(data.orders) ? data.orders : [];
         if (!list.length) {
@@ -523,19 +1941,51 @@
           const itemsText = Array.isArray(o.items)
             ? o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(", ")
             : "";
-          const isAccepted = o.status === "accepted";
+          const rawStatus = String(o.status || "new").trim().toLowerCase();
+          const statusKey = ({
+            "yangi": "new",
+            "qabul qilindi": "accepted",
+            "mijoz tasdiqladi": "completed",
+            "bekor qilindi": "cancelled",
+          })[rawStatus] || rawStatus;
+          const statusLabels = {
+            new: "Yangi",
+            accepted: "Qabul qilindi",
+            preparing: "Yig‘ilmoqda",
+            shipped: "Kuryer qabul qildi",
+            completed: "Yetkazildi",
+            cancelled: "Bekor qilindi",
+          };
+          const currentStageIndex = ORDER_STAGE_BUTTONS.findIndex(stage => stage.status === statusKey);
+          const nextStage = statusKey === "new"
+            ? ORDER_STAGE_BUTTONS[0]
+            : currentStageIndex >= 0 ? ORDER_STAGE_BUTTONS[currentStageIndex + 1] : null;
+          const nextStageAction = nextStage?.status === "accepted"
+            ? `acceptOrder(${o.id})`
+            : nextStage ? `updateOrderStatus(${o.id}, '${nextStage.status}')` : "";
+          const isNew = statusKey === "new";
+          const currentStage = ORDER_STAGE_BUTTONS.find(stage => stage.status === statusKey);
+          const acceptedBy = o.accepted_by_name || o.handled_by || "";
           return `
             <div class="list-item">
               <div class="list-top">
                 <div><strong>#${o.id} • ${esc(o.user_name)}</strong><div class="list-meta">${esc(o.phone)} • ${esc(o.location)}</div></div>
-                <span class="badge ${isAccepted ? 'badge-ok' : 'badge-new'}">${isAccepted ? 'Qabul qilindi' : 'Yangi'}</span>
+                <span class="badge ${isNew ? 'badge-new' : 'badge-ok'}">
+                  ${currentStage ? `<span class="order-status-icon">${currentStage.icon}</span>` : ""}
+                  ${esc(statusLabels[statusKey] || o.status)}
+                </span>
               </div>
               <div class="list-meta">${itemsText}</div>
               <div class="list-meta"><strong>Jami: ${fmtPrice(o.total_price)}</strong></div>
-              <div class="row-actions">
-                ${!isAccepted ? `<button class="btn-ok" onclick="acceptOrder(${o.id})">Qabul qilish</button>` : ""}
+              ${acceptedBy ? `<div class="list-meta">Qabul qilgan admin: <strong>${esc(acceptedBy)}</strong></div>` : ""}
+              ${nextStage ? `<div class="row-actions">
+                <button class="btn-ok order-stage-action" onclick="${nextStageAction}">
+                  ${nextStage.icon}<span>${esc(nextStage.label)}</span>
+                </button>
+              </div>` : ""}
+              ${isNew ? `<div class="row-actions">
                 <button class="btn-danger" onclick="deleteOrder(${o.id})">O‘chirish</button>
-              </div>
+              </div>` : ""}
             </div>
           `;
         }).join("");
@@ -557,6 +2007,26 @@
       }
     }
 
+    async function updateOrderStatus(id, status) {
+      const msg = document.getElementById("orderMsg");
+      try {
+        const res = await fetch(`/api/admin/orders/${id}/status`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({ status }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          msg.textContent = `Xato: ${data.detail || res.status}`;
+          return;
+        }
+        msg.textContent = `Buyurtma #${id} holati yangilandi.`;
+        await loadOrders();
+      } catch (err) {
+        msg.textContent = `Holat yangilanmadi: ${err.message}`;
+      }
+    }
+
     async function deleteOrder(id) {
       await fetch(`/api/admin/orders/${id}`, { method: "DELETE", headers: adminHeaders() });
       loadOrders();
@@ -567,7 +2037,7 @@
     async function loadAdmins() {
       const box = document.getElementById("adminsList");
       try {
-        const res = await fetch("/api/admin/admins", { headers: adminHeaders(), cache: "no-store" });
+        const res = await fetch(`/api/admin/admins?t=${Date.now()}`, { headers: adminHeaders(), cache: "no-store" });
         const data = await res.json();
         const list = Array.isArray(data.admins) ? data.admins : [];
         if (!list.length) {
@@ -612,7 +2082,176 @@
       loadAdmins();
     }
 
-    loadProducts();
+    function uniqueCategoryChoices(categories) {
+      const seen = new Set(["barchasi"]);
+      return categories.reduce((choices, category) => {
+        const name = String(category?.name ?? "").trim();
+        const key = name.toLocaleLowerCase();
+        if (!name || seen.has(key)) return choices;
+        seen.add(key);
+        choices.push({ ...category, name });
+        return choices;
+      }, []);
+    }
+
+    async function loadCategoryOptions(preferredCategory = "") {
+      const select = document.getElementById("pCategory");
+      const selectedCategory = preferredCategory || select.value;
+      try {
+        const res = await fetch("/api/categories", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const choices = uniqueCategoryChoices(
+          Array.isArray(data.categories) ? data.categories : []
+        );
+        select.innerHTML = choices.map(c =>
+          `<option value="${esc(c.name)}">${esc(c.name)}</option>`
+        ).join("");
+        if (!choices.length) {
+          select.innerHTML = `<option value="" disabled selected>Kategoriya topilmadi</option>`;
+          return;
+        }
+        const matchingChoice = choices.find(c =>
+          c.name.toLocaleLowerCase() === selectedCategory.toLocaleLowerCase()
+        );
+        if (matchingChoice) select.value = matchingChoice.name;
+      } catch (err) {
+        select.innerHTML = `<option value="" disabled selected>Kategoriyalar yuklanmadi</option>`;
+        document.getElementById("productMsg").textContent =
+          `Kategoriyalar yuklanmadi: ${esc(err.message)}`;
+      }
+    }
+
+    async function loadCategories() {
+      const box = document.getElementById("categoriesList");
+      try {
+        const res = await fetch("/api/admin/categories", {
+          headers: adminHeaders(),
+          cache: "no-store",
+        });
+        const data = await res.json();
+        const list = Array.isArray(data.categories) ? data.categories : [];
+        box.innerHTML = list.map(c => `
+          <div class="list-item">
+            <div class="list-top">
+              <div class="category-name">${window.categoryIconHtml(c.icon)}<strong>${esc(c.name)}</strong></div>
+              ${c.name.toLowerCase() !== "barchasi"
+                ? `<button class="btn-danger" onclick="deleteCategory(${c.id})">O‘chirish</button>`
+                : `<span class="badge badge-new">Asosiy</span>`}
+            </div>
+          </div>
+        `).join("") || `<p class="msg">Kategoriya yo‘q.</p>`;
+      } catch (err) {
+        box.innerHTML = `<p class="msg">Xato: ${esc(err.message)}</p>`;
+      }
+    }
+
+    document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newCategoryName").value.trim();
+      const msg = document.getElementById("categoryMsg");
+      const form = e.currentTarget;
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.textContent = "Ikonka saqlanmoqda...";
+      msg.textContent = "Kategoriya nomiga mos nafis ikonka saqlanmoqda.";
+
+      try {
+        const res = await fetch("/api/admin/categories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({ name }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          msg.textContent = `Xato: ${data.detail || res.status}`;
+          return;
+        }
+        document.getElementById("categoryIconPreview").innerHTML = window.categoryIconHtml(data.icon);
+        document.getElementById("categoryIconStatus").textContent = "Nafis ikonka tanlandi.";
+        msg.textContent = "Kategoriya va uning ikonasi saqlandi.";
+        form.reset();
+        await Promise.all([loadCategories(), loadCategoryOptions(name)]);
+      } catch (err) {
+        msg.textContent = `Kategoriya qo‘shilmadi: ${err.message}`;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Kategoriya qo‘shish";
+      }
+    });
+
+    document.getElementById("categoryIconPreview").innerHTML = window.categoryIconHtml("sparkles");
+    document.getElementById("newCategoryName").addEventListener("input", (e) => {
+      const name = e.target.value.trim();
+      const icon = window.categoryIconForName(name);
+      document.getElementById("categoryIconPreview").innerHTML = window.categoryIconHtml(icon);
+      document.getElementById("categoryIconStatus").textContent = name
+        ? "Nafis ikonka avtomatik tanlandi."
+        : "Kategoriya nomini yozing — nafis ikonka avtomatik tanlanadi.";
+    });
+
+    async function deleteCategory(id) {
+      if (!confirm("Kategoriyani o‘chirishni xohlaysizmi?")) return;
+      const res = await fetch(`/api/admin/categories/${id}`, {
+        method: "DELETE",
+        headers: adminHeaders(),
+      });
+      const data = await res.json().catch(() => ({}));
+      document.getElementById("categoryMsg").textContent =
+        res.ok ? "Kategoriya o‘chirildi." : `Xato: ${data.detail || res.status}`;
+      if (res.ok) {
+        await Promise.all([loadCategories(), loadCategoryOptions()]);
+      }
+    }
+
+    async function checkAdminAccess() {
+      let message = "Telegram Mini App orqali kiring yoki vaqtinchalik admin parolini kiriting.";
+      try {
+        let res = await fetch("/api/admin/me", {
+          headers: adminHeaders(),
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          const password = window.prompt("Vaqtinchalik admin parolini kiriting:");
+          if (password) {
+            adminAccessToken = password.trim();
+            res = await fetch("/api/admin/me", {
+              headers: adminHeaders(),
+              cache: "no-store",
+            });
+          }
+        }
+        if (res.ok) {
+          const admin = await res.json();
+          if (admin.is_super_admin) {
+            document.querySelector("[data-super-admin-only]")?.classList.remove("hidden");
+          }
+          return true;
+        }
+        if (adminAccessToken) {
+          const error = await res.json().catch(() => ({}));
+          message = error.detail || "Vaqtinchalik parol noto‘g‘ri yoki serverda sozlanmagan.";
+        } else if (res.status === 403) {
+          message = "Bu Telegram akkauntiga admin huquqi berilmagan.";
+        }
+      } catch (err) {
+        message = `Admin tekshiruvi bajarilmadi: ${err.message}`;
+      }
+      document.querySelector(".app-container").innerHTML = `
+        <section class="card">
+          <h2>Kirish rad etildi</h2>
+          <p class="msg">${esc(message)}</p>
+        </section>`;
+      return false;
+    }
+
+    checkAdminAccess().then((allowed) => {
+      if (allowed) {
+        loadCategoryOptions();
+        loadProducts();
+        loadBotUserCount();
+      }
+    });
   </script>
 </body>
 </html>
