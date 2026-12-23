@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Korea Cosmetic | Yangiyer & Xovos</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/webapp/style.css?v=20261222-23" />
+  <link rel="stylesheet" href="/webapp/style.css?v=9" />
   <style>
     .header-actions {
       display: flex;
@@ -153,28 +153,34 @@
 </head>
 <body>
   <div class="app-container">
-    <header class="header">
-      <div class="header-copy">
-        <h1>KOREAN BEAUTY</h1>
-        <p class="subtitle">Koreya original mahsulotlari • Yangiyer va Xovos</p>
-      </div>
-      <button id="cartBtn" class="header-cart-btn" type="button" aria-label="Savatcha">
-        <span class="header-cart-icon" aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 8h14l1 12H4L5 8z"></path>
-            <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
-            <path d="M9.5 13.5c1.2-1.2 2.4-.4 2.5.5.1-.9 1.3-1.7 2.5-.5 1.4 1.5-2.5 3.8-2.5 3.8s-3.9-2.3-2.5-3.8z"></path>
-          </svg>
-          <span id="cartCount" class="header-cart-count" hidden>0</span>
-        </span>
-        <span>Savatcha</span>
-      </button>
-    </header>
+    <div class="sticky-top">
+      <header class="header">
+        <div class="header-copy">
+          <h1>KOREAN BEAUTY</h1>
+          <p class="subtitle">Koreya original mahsulotlari • Yangiyer va Xovos</p>
+        </div>
+        <button id="cartBtn" class="header-cart-btn" type="button" aria-label="Savatcha">
+          <span class="header-cart-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 8h14l1 12H4L5 8z"></path>
+              <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
+              <path d="M9.5 13.5c1.2-1.2 2.4-.4 2.5.5.1-.9 1.3-1.7 2.5-.5 1.4 1.5-2.5 3.8-2.5 3.8s-3.9-2.3-2.5-3.8z"></path>
+            </svg>
+            <span id="cartCount" class="header-cart-count" hidden>0</span>
+          </span>
+          <span>Savatcha</span>
+        </button>
+      </header>
 
-    <div class="search-wrap">
-      <input type="text" id="searchInput" class="search-input" placeholder="Mahsulot yoki brend qidirish (COSRX, Anua...)"
-        autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions" />
-      <div id="searchSuggestions" class="search-suggestions hidden" role="listbox" aria-label="Qidiruv natijalari"></div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle>
+          <path d="m15.5 15.5 5 5"></path>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Mahsulot yoki brend qidirish (COSRX, Anua...)"
+          autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions" />
+        <div id="searchSuggestions" class="search-suggestions hidden" role="listbox" aria-label="Qidiruv natijalari"></div>
+      </div>
     </div>
 
     <section id="featuredBanner" class="featured-banner hidden" aria-label="Tanlangan mahsulotlar"></section>
@@ -192,62 +198,61 @@
       <p class="loading">Mahsulotlar yuklanmoqda...</p>
     </main>
 
-  </div>
+    <nav class="bottom-nav" aria-label="Asosiy navigatsiya">
+      <button class="nav-item active" id="navHome" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3.5 10 8.5-6.5 8.5 6.5"></path>
+            <path d="M5.5 9v10.5h13V9M9 19.5v-6h6v6"></path>
+            <path d="m17.5 4 .4-1.2.4 1.2 1.2.4-1.2.4-.4 1.2-.4-1.2-1.2-.4z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </span>
+        <span>Asosiy</span>
+      </button>
+      <button class="nav-item" id="navSearch" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+            <path d="m15.5 15.5 4.2 4.2M17.5 3.5l.5 1.5 1.5.5-1.5.5-.5 1.5L17 6l-1.5-.5 1.5-.5z"></path>
+          </svg>
+        </span>
+        <span>Qidiruv</span>
+      </button>
+      <button class="nav-item" id="navWishlist" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20.5V11"></path>
+            <path d="M12 14c-4.2 0-6.5-2.2-6.5-6.5C9.8 7.5 12 9.8 12 14z"></path>
+            <path d="M12 17c0-4.3 2.2-6.5 6.5-6.5C18.5 14.8 16.2 17 12 17z"></path>
+            <path d="M8.5 20.5h7"></path>
+          </svg>
+        </span>
+        <span>Mahsulotlar</span>
+      </button>
+      <button class="nav-item" id="navCart" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8h14l1 12H4L5 8z"></path>
+            <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
+            <path d="M9.5 13.5c1.2-1.2 2.4-.4 2.5.5.1-.9 1.3-1.7 2.5-.5 1.4 1.5-2.5 3.8-2.5 3.8s-3.9-2.3-2.5-3.8z"></path>
+          </svg>
+          <span id="bottomCartCount" class="nav-cart-count" aria-live="polite" hidden>0</span>
+        </span>
+        <span>Savatcha</span>
+      </button>
+      <button class="nav-item hidden" id="navAdmin" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="8" r="3.5"></circle>
+            <path d="M4.5 20c.4-3.5 2.8-5.5 6.5-5.5s6.1 2 6.5 5.5"></path>
+            <path d="m18.5 4 .5 1.5 1.5.5-1.5.5-.5 1.5L18 6.5l-1.5-.5L18 5.5z"></path>
+          </svg>
+        </span>
+        <span>Admin</span>
+      </button>
+    </nav>
 
-  <!-- Floating Bottom Nav -->
-  <nav class="bottom-nav" aria-label="Asosiy navigatsiya">
-    <button class="nav-item active" id="navHome" type="button">
-      <span class="nav-icon" aria-hidden="true">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m3.5 10 8.5-6.5 8.5 6.5"></path>
-          <path d="M5.5 9v10.5h13V9M9 19.5v-6h6v6"></path>
-          <path d="m17.5 4 .4-1.2.4 1.2 1.2.4-1.2.4-.4 1.2-.4-1.2-1.2-.4z" fill="currentColor" stroke="none"></path>
-        </svg>
-      </span>
-      <span>Asosiy</span>
-    </button>
-    <button class="nav-item" id="navSearch" type="button">
-      <span class="nav-icon" aria-hidden="true">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="10.5" cy="10.5" r="6.5"></circle>
-          <path d="m15.5 15.5 4.2 4.2M17.5 3.5l.5 1.5 1.5.5-1.5.5-.5 1.5L17 6l-1.5-.5 1.5-.5z"></path>
-        </svg>
-      </span>
-      <span>Qidiruv</span>
-    </button>
-    <button class="nav-item" id="navWishlist" type="button">
-      <span class="nav-icon" aria-hidden="true">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20.5V11"></path>
-          <path d="M12 14c-4.2 0-6.5-2.2-6.5-6.5C9.8 7.5 12 9.8 12 14z"></path>
-          <path d="M12 17c0-4.3 2.2-6.5 6.5-6.5C18.5 14.8 16.2 17 12 17z"></path>
-          <path d="M8.5 20.5h7"></path>
-        </svg>
-      </span>
-      <span>Mahsulotlar</span>
-    </button>
-    <button class="nav-item" id="navCart" type="button">
-      <span class="nav-icon" aria-hidden="true">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 8h14l1 12H4L5 8z"></path>
-          <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
-          <path d="M9.5 13.5c1.2-1.2 2.4-.4 2.5.5.1-.9 1.3-1.7 2.5-.5 1.4 1.5-2.5 3.8-2.5 3.8s-3.9-2.3-2.5-3.8z"></path>
-        </svg>
-        <span id="bottomCartCount" class="nav-cart-count" aria-live="polite" hidden>0</span>
-      </span>
-      <span>Savatcha</span>
-    </button>
-    <button class="nav-item hidden" id="navAdmin" type="button">
-      <span class="nav-icon" aria-hidden="true">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="8" r="3.5"></circle>
-          <path d="M4.5 20c.4-3.5 2.8-5.5 6.5-5.5s6.1 2 6.5 5.5"></path>
-          <path d="m18.5 4 .5 1.5 1.5.5-1.5.5-.5 1.5L18 6.5l-1.5-.5L18 5.5z"></path>
-        </svg>
-      </span>
-      <span>Admin</span>
-    </button>
-  </nav>
+  </div>
 
   <!-- Product Detail Modal -->
   <div id="detailModal" class="modal detail-modal hidden">
@@ -366,7 +371,7 @@
         <div class="cart-header-actions">
           <button id="cartOrdersBtn" class="cart-orders-btn" type="button"
             aria-label="Buyurtmalarim" title="Buyurtmalarim">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 7h12v11H3z"></path>
               <path d="M15 11h4l3 3v4h-7zM15 14h6"></path>
               <circle cx="7.5" cy="18" r="1.5"></circle>
@@ -774,9 +779,12 @@
       }
 
       featuredIndex %= featured.length;
-      const product = featured[featuredIndex];
+      const desktopView = window.matchMedia("(min-width: 768px)").matches;
+      const visibleProducts = desktopView && featured.length > 1
+        ? [featured[featuredIndex], featured[(featuredIndex + 1) % featured.length]]
+        : [featured[featuredIndex]];
       banner.classList.remove("hidden");
-      banner.innerHTML = `
+      banner.innerHTML = visibleProducts.map((product, index) => `
         <article class="featured-slide" onclick="openDetail(${product.id})">
           <div class="featured-copy">
             <span class="featured-badge">Yangi</span>
@@ -796,7 +804,7 @@
             <img src="${escHtml(product.image_url)}" alt="${escHtml(product.name)}"
               onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
           </div>
-          ${featured.length > 1 ? `
+          ${featured.length > 1 && index === 0 ? `
             <div class="featured-dots" aria-label="Bannerlar">
               ${featured.map((item, index) => `
                 <button class="featured-dot ${index === featuredIndex ? "active" : ""}" type="button"
@@ -805,12 +813,13 @@
               `).join("")}
             </div>
           ` : ""}
-        </article>`;
+        </article>
+      `).join("");
 
-      if (featured.length > 1) {
+      if (featured.length > 1 && (!desktopView || featured.length > 2)) {
         featuredBannerTimer = setInterval(() => {
           if (!document.hidden) {
-            featuredIndex = (featuredIndex + 1) % featured.length;
+            featuredIndex = (featuredIndex + (desktopView ? 2 : 1)) % featured.length;
             renderFeaturedBanner();
           }
         }, 5000);
@@ -821,6 +830,8 @@
       featuredIndex = index;
       renderFeaturedBanner();
     }
+
+    window.matchMedia("(min-width: 768px)").addEventListener("change", renderFeaturedBanner);
 
     function renderProducts(list) {
       productCount.textContent = `${list.length} ta`;

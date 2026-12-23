@@ -417,6 +417,25 @@ def init_db() -> None:
         )
         conn.execute(
             """
+            CREATE TABLE IF NOT EXISTS warehouse_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_id INTEGER NOT NULL,
+                product_name TEXT NOT NULL,
+                sale_type TEXT NOT NULL,
+                quantity INTEGER NOT NULL,
+                unit_price INTEGER NOT NULL,
+                total_price INTEGER NOT NULL,
+                note TEXT NOT NULL DEFAULT '',
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_warehouse_history_created_at "
+            "ON warehouse_history(created_at DESC, id DESC)"
+        )
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS orders (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id TEXT DEFAULT '',
@@ -752,13 +771,13 @@ async def api_products(category: str = Query(default="Barchasi")) -> dict[str, A
 
 @app.get("/api/admin/products/search")
 async def api_search_admin_products(
-    q: str = Query(min_length=2, max_length=120),
+    q: str = Query(min_length=1, max_length=120),
     x_admin_access_token: str | None = Header(default=None),
 ) -> dict[str, Any]:
     require_admin_access_token(x_admin_access_token)
     query = q.strip()
-    if len(query) < 2:
-        raise HTTPException(status_code=400, detail="Kamida 2 ta harf kiriting.")
+    if not query:
+        raise HTTPException(status_code=400, detail="Kamida 1 ta harf yoki belgi kiriting.")
     escaped_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
@@ -807,15 +826,149 @@ async def api_stock_logs(
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """
-            SELECT id, product_id, product_name, previous_stock, new_stock,
-                   previous_price, new_price, reason, created_at
-            FROM stock_logs
-            ORDER BY id DESC
+            SELECT * FROM (
+                SELECT id, product_id, product_name, previous_stock, new_stock,
+                       previous_price, new_price, reason, created_at,
+                       'Ombor' AS type, 0 AS quantity, 0 AS unit_price,
+                       0 AS total_price
+                FROM stock_logs
+                UNION ALL
+                SELECT id, product_id, product_name, NULL AS previous_stock,
+                       NULL AS new_stock, NULL AS previous_price,
+                       NULL AS new_price, note AS reason, created_at,
+                       sale_type AS type, quantity, unit_price, total_price
+                FROM warehouse_history
+            )
+            ORDER BY created_at DESC, id DESC
             LIMIT ?
             """,
             (limit,),
         ).fetchall()
     return {"ok": True, "logs": [dict(row) for row in rows]}
+
+
+@app.post("/api/warehouse/quick-sale")
+async def api_warehouse_quick_sale(
+    payload: dict[str, Any],
+    x_admin_access_token: str | None = Header(default=None),
+) -> dict[str, Any]:
+    require_admin_access_token(x_admin_access_token)
+    raw_items = payload.get("items")
+    if not isinstance(raw_items, list) or not raw_items:
+        raise HTTPException(status_code=400, detail="Sotuv uchun kamida bitta tovar qo‘shing.")
+    if len(raw_items) > 100:
+        raise HTTPException(status_code=400, detail="Bir sotuvda ko‘pi bilan 100 ta tovar bo‘lishi mumkin.")
+
+    items_by_product: dict[int, dict[str, int]] = {}
+    for item in raw_items:
+        if not isinstance(item, dict):
+            raise HTTPException(status_code=400, detail="Sotuvdagi tovar ma’lumoti noto‘g‘ri.")
+        try:
+            raw_product_id = item.get("product_id")
+            raw_quantity = item.get("qty")
+            raw_price = item.get("price")
+            if any(isinstance(value, bool) for value in (raw_product_id, raw_quantity, raw_price)):
+                raise ValueError
+            product_id = int(raw_product_id)
+            quantity = int(raw_quantity)
+            price = int(raw_price)
+            if (
+                float(raw_product_id) != product_id
+                or float(raw_quantity) != quantity
+                or float(raw_price) != price
+                or product_id <= 0
+                or quantity <= 0
+                or price <= 0
+            ):
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            raise HTTPException(
+                status_code=400,
+                detail="Tovar raqami, soni va narxi musbat butun son bo‘lishi kerak.",
+            )
+
+        existing = items_by_product.get(product_id)
+        if existing and existing["price"] != price:
+            raise HTTPException(status_code=400, detail="Bir tovar uchun narxlar mos kelmaydi.")
+        if existing:
+            existing["qty"] += quantity
+        else:
+            items_by_product[product_id] = {"qty": quantity, "price": price}
+
+    note = str(payload.get("note") or "").strip()[:500]
+    sale_items = []
+    total_price = 0
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        for product_id, sale in items_by_product.items():
+            product = conn.execute(
+                "SELECT name, stock, price FROM products WHERE id = ?",
+                (product_id,),
+            ).fetchone()
+            if not product:
+                raise HTTPException(status_code=404, detail="Sotuvdagi mahsulot topilmadi.")
+
+            product_name = str(product[0])
+            stock = max(0, int(product[1] or 0))
+            current_price = max(0, int(product[2] or 0))
+            if sale["price"] != current_price:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"“{product_name}” narxi o‘zgargan. Mahsulotni qayta tanlang.",
+                )
+            if stock < sale["qty"]:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"“{product_name}” qoldig‘i yetarli emas. Omborda {stock} ta bor.",
+                )
+
+            new_stock = stock - sale["qty"]
+            updated = conn.execute(
+                """
+                UPDATE products
+                SET stock = ?, is_featured = CASE WHEN ? <= 0 THEN 0 ELSE is_featured END
+                WHERE id = ? AND COALESCE(stock, 0) >= ?
+                """,
+                (new_stock, new_stock, product_id, sale["qty"]),
+            )
+            if updated.rowcount != 1:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"“{product_name}” qoldig‘i yetarli emas. Qoldiqni yangilang.",
+                )
+
+            line_total = sale["qty"] * current_price
+            conn.execute(
+                """
+                INSERT INTO warehouse_history (
+                    product_id, product_name, sale_type, quantity,
+                    unit_price, total_price, note
+                )
+                VALUES (?, ?, 'Tez sotuv', ?, ?, ?, ?)
+                """,
+                (
+                    product_id,
+                    product_name,
+                    sale["qty"],
+                    current_price,
+                    line_total,
+                    note,
+                ),
+            )
+            sale_items.append(
+                {
+                    "product_id": product_id,
+                    "product_name": product_name,
+                    "qty": sale["qty"],
+                    "price": current_price,
+                    "total_price": line_total,
+                    "stock": new_stock,
+                }
+            )
+            total_price += line_total
+        conn.commit()
+
+    return {"ok": True, "items": sale_items, "total_price": total_price}
 
 
 @app.post("/api/admin/warehouse/intake")

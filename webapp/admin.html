@@ -63,6 +63,12 @@
       align-items: center;
       gap: 8px;
     }
+    .head-nav .head-nav-tab.head-nav-admin {
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+      padding-inline: 8px;
+    }
     .head-nav .head-nav-tab,
     .head-nav .head-nav-link {
       display: flex;
@@ -703,8 +709,8 @@
     .product-list-grid .product-row-actions button {
       min-width: 0;
       flex: 1;
-      padding-inline: 5px;
-      font-size: 10.5px;
+      padding: 6px 8px;
+      font-size: 11.5px;
     }
     .list-top {
       display: flex;
@@ -776,6 +782,7 @@
       .head-nav { gap: 6px; }
       .head-nav .head-nav-tab,
       .head-nav .head-nav-link { gap: 3px; padding-inline: 4px; font-size: clamp(9px, 3vw, 10px); }
+      .head-nav .head-nav-tab.head-nav-admin { padding-inline: 5px; }
       .head-nav .tab-icon,
       .head-nav-icon { width: 14px; height: 14px; flex-basis: 14px; }
       .head-nav .tab-icon svg,
@@ -798,8 +805,7 @@
           "heading products"
           "form products"
           "message products"
-          "send products"
-          "audience products";
+          "send products";
         column-gap: 28px;
         align-items: start;
       }
@@ -807,26 +813,20 @@
       #productForm { grid-area: form; min-width: 0; }
       #productMsg { grid-area: message; }
       #sendProductBotBtn { grid-area: send; margin-top: 8px; }
-      #botAudienceMsg { grid-area: audience; }
-      #productsList { grid-area: products; min-width: 0; }
+      .product-list-panel { grid-area: products; min-width: 0; }
       .product-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     }
     @media (min-width: 1280px) {
       .product-list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
+  <link rel="stylesheet" href="/webapp/admin.css?v=7" />
 </head>
 <body>
   <div class="app-container">
     <header class="head">
       <nav class="head-nav" aria-label="Admin panel navigatsiyasi">
-        <button class="tab-btn head-nav-tab active" data-tab="tabProducts" type="button">
-          <span class="tab-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="8" r="3"></circle>
-              <path d="M3.5 19c.3-3.1 2.2-4.8 5.5-4.8s5.2 1.7 5.5 4.8M16 5.5a3 3 0 0 1 0 5.8M17 14.5c2.2.6 3.4 2.1 3.6 4.5"></path>
-            </svg>
-          </span>
+        <button class="tab-btn head-nav-tab head-nav-admin active" data-tab="tabProducts" type="button">
           <span>Admin Panel</span>
         </button>
         <button class="tab-btn head-nav-tab" data-tab="tabWarehouse" type="button">
@@ -898,7 +898,7 @@
       <form id="productForm" class="stack">
         <div class="field product-name-field">
           <label>Mahsulot nomi</label>
-          <input id="pName" type="text" required placeholder="Masalan: auna 345 krem" />
+          <input id="pName" type="text" required placeholder="Masalan: Anua 345 krem" />
           <div id="productSuggestions" class="product-suggestions hidden" role="listbox"
             aria-label="O‘xshash mahsulotlar"></div>
         </div>
@@ -930,7 +930,13 @@
         </div>
         <div class="field">
           <label>Mahsulot rasmlari (bir nechta tanlash mumkin)</label>
-          <input id="pImgFile" type="file" accept="image/*" multiple />
+          <div class="image-upload-control">
+            <input id="pImgFile" class="image-file-input" type="file" accept="image/*" multiple />
+            <label class="image-upload-btn" for="pImgFile">Rasm yuklash</label>
+            <span id="pImgFileStatus" class="image-upload-status" aria-live="polite">
+              Rasm tanlanmagan
+            </span>
+          </div>
           <input id="pImg" type="hidden" />
           <div id="pImgPreviews" class="img-preview-list" aria-live="polite"></div>
         </div>
@@ -946,8 +952,18 @@
       </form>
       <div id="productMsg" class="msg"></div>
       <button id="sendProductBotBtn" class="btn-ok" type="button" hidden>Botga xabar yuborish</button>
-      <div id="botAudienceMsg" class="msg"></div>
-      <div id="productsList" class="product-list-grid"><p class="msg">Yuklanmoqda...</p></div>
+      <div class="product-list-panel">
+        <label class="admin-product-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+            <path d="m15.5 15.5 5 5"></path>
+          </svg>
+          <input id="productListSearch" type="search" placeholder="Mahsulot yoki brend qidirish..."
+            aria-label="Mahsulotlarni qidirish" autocomplete="off" />
+        </label>
+        <div id="productsList" class="product-list-grid"><p class="msg">Yuklanmoqda...</p></div>
+      </div>
     </section>
 
     <!-- 2. BUYURTMALAR -->
@@ -999,7 +1015,7 @@
     <!-- 5. OMBOR -->
     <section id="tabWarehouse" class="card hidden">
       <div class="warehouse-title-row">
-        <h2>Ombor</h2>
+        <button id="openQuickSale" class="quick-sale-open" type="button">Tez sotuv</button>
         <button id="openWarehouseIntake" class="warehouse-add-btn" type="button">+ Tovar qo‘shish</button>
       </div>
       <div class="warehouse-tabs" role="tablist" aria-label="Ombor bo‘limlari">
@@ -1010,6 +1026,15 @@
           aria-controls="warehouseHistoryPanel" aria-selected="false"
           data-warehouse-panel="warehouseHistoryPanel">Ombor tarixi</button>
       </div>
+      <label class="admin-product-search warehouse-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle>
+          <path d="m15.5 15.5 5 5"></path>
+        </svg>
+        <input id="warehouseSearchInput" type="search" placeholder="Mahsulot qidirish..."
+          aria-label="Ombordan mahsulot qidirish" autocomplete="off" />
+      </label>
       <div id="warehouseStockPanel" role="tabpanel" aria-labelledby="warehouseStockTab">
         <div id="warehouseStockList" class="warehouse-stock-list">
           <p class="warehouse-empty">Qoldiqlar yuklanmoqda...</p>
@@ -1027,44 +1052,108 @@
     role="dialog" aria-modal="true" aria-labelledby="warehouseIntakeTitle">
     <div class="warehouse-intake-card">
       <div class="warehouse-intake-header">
-        <h2 id="warehouseIntakeTitle">Tovar qo‘shish / kirim</h2>
+        <div class="quick-sale-title-group">
+          <button id="backWarehouseIntake" class="quick-sale-back" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"></path><path d="M9 12h12"></path>
+            </svg>
+            <span>Orqaga</span>
+          </button>
+          <h2 id="warehouseIntakeTitle">Tovar qo‘shish / kirim</h2>
+        </div>
         <button id="closeWarehouseIntake" class="warehouse-intake-close" type="button"
           aria-label="Yopish">&times;</button>
       </div>
-      <form id="warehouseIntakeForm" class="stack">
-        <div class="field product-name-field">
-          <label for="warehouseProductName">Mahsulot nomi</label>
-          <input id="warehouseProductName" type="text" required autocomplete="off"
-            placeholder="Mahsulot nomini kiriting" />
-          <div id="warehouseProductSuggestions" class="product-suggestions hidden"
-            role="listbox" aria-label="Mavjud mahsulotlar"></div>
+      <form id="warehouseIntakeForm" class="stack warehouse-intake-form">
+        <div class="warehouse-intake-body">
+          <div class="field product-name-field">
+            <label for="warehouseProductName">Mahsulot nomi</label>
+            <input id="warehouseProductName" type="text" required autocomplete="off"
+              placeholder="Mahsulot nomini kiriting" />
+            <div id="warehouseProductSuggestions" class="product-suggestions hidden"
+              role="listbox" aria-label="Mavjud mahsulotlar"></div>
+          </div>
+          <p id="warehouseCurrentStock" class="warehouse-intake-current hidden"></p>
+          <div class="field">
+            <label id="warehouseQuantityLabel" for="warehouseQuantity">Qoldiq (soni)</label>
+            <input id="warehouseQuantity" type="number" min="0" step="1" required />
+          </div>
+          <div id="warehouseStockAdjustments" class="warehouse-stock-adjustments hidden"
+            aria-label="Qoldiqni tez o‘zgartirish">
+            <button type="button" data-stock-adjust="-1">-1</button>
+            <button type="button" data-stock-adjust="1">+1</button>
+            <button type="button" data-stock-adjust="5">+5</button>
+            <button type="button" data-stock-adjust="10">+10</button>
+          </div>
+          <div class="field">
+            <label for="warehousePrice">Narxi (so‘m)</label>
+            <input id="warehousePrice" type="number" min="1" step="1" required />
+          </div>
+          <div class="field">
+            <label for="warehouseNote">Izoh (ixtiyoriy)</label>
+            <textarea id="warehouseNote" rows="2" placeholder="Masalan: Yangi kirim"></textarea>
+          </div>
+          <p id="warehouseIntakeMessage" class="msg" role="status" aria-live="polite"></p>
         </div>
-        <p id="warehouseCurrentStock" class="warehouse-intake-current hidden"></p>
-        <div class="field">
-          <label id="warehouseQuantityLabel" for="warehouseQuantity">Qoldiq (soni)</label>
-          <input id="warehouseQuantity" type="number" min="0" step="1" required />
-        </div>
-        <div id="warehouseStockAdjustments" class="warehouse-stock-adjustments hidden"
-          aria-label="Qoldiqni tez o‘zgartirish">
-          <button type="button" data-stock-adjust="-1">-1</button>
-          <button type="button" data-stock-adjust="1">+1</button>
-          <button type="button" data-stock-adjust="5">+5</button>
-          <button type="button" data-stock-adjust="10">+10</button>
-        </div>
-        <div class="field">
-          <label for="warehousePrice">Narxi (so‘m)</label>
-          <input id="warehousePrice" type="number" min="1" step="1" required />
-        </div>
-        <div class="field">
-          <label for="warehouseNote">Izoh (ixtiyoriy)</label>
-          <textarea id="warehouseNote" rows="2" placeholder="Masalan: Yangi kirim"></textarea>
-        </div>
-        <p id="warehouseIntakeMessage" class="msg" role="status" aria-live="polite"></p>
         <div class="warehouse-intake-actions">
           <button id="cancelWarehouseIntake" type="button">Bekor qilish</button>
           <button id="saveWarehouseIntake" type="submit" class="btn-primary">Saqlash</button>
         </div>
       </form>
+    </div>
+  </div>
+  <div id="quickSaleModal" class="quick-sale-modal hidden"
+    role="dialog" aria-modal="true" aria-labelledby="quickSaleTitle">
+    <div class="quick-sale-card">
+      <div class="quick-sale-top">
+        <div class="warehouse-intake-header">
+          <div class="quick-sale-title-group">
+            <button id="quickSaleBack" class="quick-sale-back" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path><path d="M9 12h12"></path>
+              </svg>
+              <span>Orqaga</span>
+            </button>
+            <h2 id="quickSaleTitle">Tez sotuv</h2>
+          </div>
+          <button id="closeQuickSale" class="warehouse-intake-close" type="button"
+            aria-label="Yopish">&times;</button>
+        </div>
+        <div class="quick-sale-add-form">
+          <div class="quick-sale-fields">
+            <div class="field quick-sale-product-field">
+              <label for="quickSaleProductSearch">Tovar nomi</label>
+              <input id="quickSaleProductSearch" type="search" autocomplete="off"
+                placeholder="Tovarni qidiring..." aria-controls="quickSaleProductSuggestions" />
+              <div id="quickSaleProductSuggestions" class="product-suggestions hidden"
+                role="listbox" aria-label="Sotuv uchun mahsulotlar"></div>
+            </div>
+            <div class="field quick-sale-quantity-field">
+              <label for="quickSaleQuantity">Soni</label>
+              <input id="quickSaleQuantity" type="number" min="1" step="1" value="1" />
+            </div>
+          </div>
+          <p id="quickSaleProductInfo" class="quick-sale-product-info hidden"></p>
+          <button id="addQuickSaleItem" class="quick-sale-add-btn" type="button">Qo‘shish</button>
+          <p id="quickSaleMessage" class="quick-sale-message" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div id="quickSaleItems" class="quick-sale-items" aria-live="polite">
+        <p class="quick-sale-empty">Hozircha tovar qo‘shilmagan.</p>
+      </div>
+      <div class="quick-sale-footer">
+        <p class="quick-sale-total">Umumiy summa: <strong id="quickSaleTotal">0 so‘m</strong></p>
+        <label class="field quick-sale-note-field" for="quickSaleNote">
+          <span>Izoh / manba (ixtiyoriy)</span>
+          <input id="quickSaleNote" type="text" maxlength="500"
+            placeholder="Masalan: Telegram kanal, Lichka, Guruh" />
+        </label>
+        <button id="confirmQuickSale" class="quick-sale-confirm" type="button" disabled>
+          Sotuvni tasdiqlash
+        </button>
+      </div>
     </div>
   </div>
   <div id="adminToast" class="admin-toast hidden" role="status" aria-live="polite"></div>
@@ -1084,6 +1173,7 @@
     const categoryInput = document.getElementById("pCategory");
     const descriptionInput = document.getElementById("pDesc");
     const imgFileInput = document.getElementById("pImgFile");
+    const imgFileStatus = document.getElementById("pImgFileStatus");
     const imgUrlInput = document.getElementById("pImg");
     const imgPreviews = document.getElementById("pImgPreviews");
     const productSuggestionsEl = document.getElementById("productSuggestions");
@@ -1094,8 +1184,20 @@
     const productSaveBtn = document.getElementById("productSaveBtn");
     const cancelProductEditBtn = document.getElementById("cancelProductEditBtn");
     const sendProductBotBtn = document.getElementById("sendProductBotBtn");
-    const botAudienceMsg = document.getElementById("botAudienceMsg");
+    const productListSearchInput = document.getElementById("productListSearch");
+    const adminSectionTabs = document.querySelector(".tabs");
+    const warehouseSearchInput = document.getElementById("warehouseSearchInput");
     const warehouseIntakeModal = document.getElementById("warehouseIntakeModal");
+    const quickSaleModal = document.getElementById("quickSaleModal");
+    const quickSaleProductSearch = document.getElementById("quickSaleProductSearch");
+    const quickSaleProductSuggestions = document.getElementById("quickSaleProductSuggestions");
+    const quickSaleQuantity = document.getElementById("quickSaleQuantity");
+    const quickSaleProductInfo = document.getElementById("quickSaleProductInfo");
+    const quickSaleItems = document.getElementById("quickSaleItems");
+    const quickSaleTotal = document.getElementById("quickSaleTotal");
+    const quickSaleMessage = document.getElementById("quickSaleMessage");
+    const quickSaleNote = document.getElementById("quickSaleNote");
+    const confirmQuickSaleBtn = document.getElementById("confirmQuickSale");
     const warehouseIntakeForm = document.getElementById("warehouseIntakeForm");
     const warehouseProductName = document.getElementById("warehouseProductName");
     const warehouseQuantity = document.getElementById("warehouseQuantity");
@@ -1106,6 +1208,7 @@
     const warehouseCurrentStock = document.getElementById("warehouseCurrentStock");
     const warehouseStockAdjustments = document.getElementById("warehouseStockAdjustments");
     const warehouseStockList = document.getElementById("warehouseStockList");
+    const warehouseHistoryList = document.getElementById("warehouseHistoryList");
     const warehouseProductSuggestions = document.getElementById("warehouseProductSuggestions");
     const warehouseIntakeMessage = document.getElementById("warehouseIntakeMessage");
     const saveWarehouseIntakeBtn = document.getElementById("saveWarehouseIntake");
@@ -1127,6 +1230,9 @@
     let warehouseProductsById = new Map();
     let warehouseEditMode = false;
     let editingWarehouseProductId = null;
+    let quickSaleCart = new Map();
+    let selectedQuickSaleProductId = null;
+    let quickSaleHistoryStateActive = false;
     let adminToastTimer = null;
 
     function esc(v) {
@@ -1173,6 +1279,12 @@
       `).join("");
     }
 
+    function updateImageFileStatus(fileCount = imgFileInput.files?.length || 0) {
+      imgFileStatus.textContent = fileCount
+        ? `${fileCount} ta rasm tanlandi`
+        : "Rasm tanlanmagan";
+    }
+
     function clearProductSuggestions() {
       productSearchSequence += 1;
       clearTimeout(productSearchTimer);
@@ -1212,6 +1324,7 @@
       if (!productImages.length && product.image_url) productImages = [product.image_url];
       renderProductImagePreviews();
       imgFileInput.value = "";
+      updateImageFileStatus();
       clearProductSuggestions();
       productMatchNotice.textContent =
         `Mavjud mahsulot tanlandi (ID #${selectedProductId}). Saqlash yangilash sifatida ishlaydi`;
@@ -1290,16 +1403,14 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
         botUserCount = Number(data.active_users) || 0;
-        botAudienceMsg.textContent =
-          `Xabar oluvchilar: ${botUserCount} nafar faol bot foydalanuvchisi. /stop bilan xabarlarni o‘chirish mumkin.`;
-      } catch (error) {
+      } catch {
         botUserCount = null;
-        botAudienceMsg.textContent = `Bot foydalanuvchilari soni olinmadi: ${error.message}`;
       }
     }
 
     imgFileInput.addEventListener("change", async () => {
       const files = Array.from(imgFileInput.files || []);
+      updateImageFileStatus(files.length);
       if (!files.length) return;
 
       const uploadedUrls = [];
@@ -1334,6 +1445,7 @@
       } finally {
         imgFileInput.disabled = false;
         imgFileInput.value = "";
+        updateImageFileStatus();
       }
     });
 
@@ -1345,6 +1457,50 @@
       productImages.splice(index, 1);
       renderProductImagePreviews();
     });
+
+    function applyWarehouseSearch() {
+      const query = warehouseSearchInput.value.trim().toLowerCase();
+      const filters = [
+        {
+          list: warehouseStockList,
+          rowSelector: ".warehouse-stock-row",
+          getName: row => row.querySelector(".warehouse-stock-name")?.textContent || "",
+          headingSelector: ".warehouse-stock-heading",
+        },
+        {
+          list: warehouseHistoryList,
+          rowSelector: ".warehouse-history-item",
+          getName: row => row.dataset.productName || "",
+        },
+      ];
+
+      filters.forEach(({ list, rowSelector, getName, headingSelector }) => {
+        const rows = [...list.querySelectorAll(rowSelector)];
+        let matchingCount = 0;
+        rows.forEach(row => {
+          const matches = !query || getName(row).toLowerCase().includes(query);
+          row.hidden = !matches;
+          if (matches) matchingCount += 1;
+        });
+
+        const heading = headingSelector && list.querySelector(headingSelector);
+        if (heading) heading.hidden = Boolean(query && matchingCount === 0);
+
+        let emptyMessage = list.querySelector(":scope > .warehouse-search-empty");
+        if (query && rows.length && matchingCount === 0) {
+          if (!emptyMessage) {
+            emptyMessage = document.createElement("p");
+            emptyMessage.className = "warehouse-empty warehouse-search-empty";
+            emptyMessage.textContent = "Mos mahsulot topilmadi.";
+            list.append(emptyMessage);
+          }
+        } else {
+          emptyMessage?.remove();
+        }
+      });
+    }
+
+    warehouseSearchInput.addEventListener("input", applyWarehouseSearch);
 
     async function loadWarehouseStock() {
       const box = warehouseStockList;
@@ -1371,7 +1527,8 @@
 
         if (!sortedProducts.length) {
           box.innerHTML = `<p class="warehouse-empty">Hozircha mahsulot yo‘q.</p>`;
-          return;
+          applyWarehouseSearch();
+          return true;
         }
 
         box.innerHTML = `
@@ -1397,14 +1554,18 @@
             `;
           }).join("")}
         `;
+        applyWarehouseSearch();
+        return true;
       } catch (error) {
         warehouseProductsById = new Map();
         box.innerHTML = `<p class="warehouse-empty">Qoldiqlar yuklanmadi: ${esc(error.message)}</p>`;
+        applyWarehouseSearch();
+        return false;
       }
     }
 
     async function loadWarehouseHistory() {
-      const box = document.getElementById("warehouseHistoryList");
+      const box = warehouseHistoryList;
       try {
         const res = await fetch(`/api/admin/stock-logs?t=${Date.now()}`, {
           headers: adminHeaders(),
@@ -1415,21 +1576,46 @@
         const logs = Array.isArray(data.logs) ? data.logs : [];
         if (!logs.length) {
           box.innerHTML = `<p class="warehouse-empty">Hozircha ombor tarixi mavjud emas</p>`;
+          applyWarehouseSearch();
           return;
         }
-        box.innerHTML = logs.map(log => `
-          <article class="warehouse-history-item">
-            <div class="warehouse-history-head">
-              <strong>${esc(log.product_name)} (#${Number(log.product_id)})</strong>
-              <time class="warehouse-history-date">${esc(log.created_at)}</time>
-            </div>
-            <p>Qoldiq: ${Number(log.previous_stock)} → ${Number(log.new_stock)} ta</p>
-            <p>Narx: ${esc(fmtPrice(log.previous_price))} → ${esc(fmtPrice(log.new_price))}</p>
-            <p>Sabab: ${esc(log.reason || "—")}</p>
-          </article>
-        `).join("");
+        box.innerHTML = logs.map(log => {
+          const isQuickSale = log.type === "Tez sotuv";
+          const previousPrice = fmtPrice(log.previous_price);
+          const newPrice = fmtPrice(log.new_price);
+          const priceText = previousPrice === newPrice
+            ? previousPrice
+            : `${previousPrice} → ${newPrice}`;
+          const reason = String(log.reason || "").trim();
+          const isIncoming = !isQuickSale && (
+            Number(log.new_stock) > Number(log.previous_stock) ||
+            /tezkor kirim|yangi tovar/i.test(reason)
+          );
+          const historyClass = isQuickSale
+            ? " is-quick-sale"
+            : isIncoming ? " is-incoming" : "";
+
+          return `
+            <article class="warehouse-history-item${historyClass}" data-product-name="${esc(log.product_name || "")}">
+              <div class="warehouse-history-head">
+                <strong>${esc(log.type || "Ombor")} · ${esc(log.product_name)} (#${Number(log.product_id)})</strong>
+                <time class="warehouse-history-date">${esc(log.created_at)}</time>
+              </div>
+              ${isQuickSale ? `
+                <p>Sotildi: ${Number(log.quantity)} × ${esc(fmtPrice(log.unit_price))} = ${esc(fmtPrice(log.total_price))}</p>
+                ${reason ? `<p>Izoh: ${esc(reason)}</p>` : ""}
+              ` : `
+                <p>Qoldiq: ${Number(log.previous_stock)} → ${Number(log.new_stock)} ta</p>
+                <p>Narx: ${esc(priceText)}</p>
+                <p>Sabab: ${esc(log.reason || "—")}</p>
+              `}
+            </article>
+          `;
+        }).join("");
+        applyWarehouseSearch();
       } catch (error) {
         box.innerHTML = `<p class="warehouse-empty">Ombor tarixi yuklanmadi: ${esc(error.message)}</p>`;
+        applyWarehouseSearch();
       }
     }
 
@@ -1494,6 +1680,190 @@
       adminToastTimer = setTimeout(() => adminToast.classList.add("hidden"), 2800);
     }
 
+    function renderQuickSaleProductInfo() {
+      const product = warehouseProductsById.get(Number(selectedQuickSaleProductId));
+      if (!product) {
+        quickSaleProductInfo.textContent = "";
+        quickSaleProductInfo.classList.add("hidden");
+        return;
+      }
+      const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+      quickSaleProductInfo.textContent = `Hozirgi qoldiq: ${stockQty} ta · 1 dona: ${fmtPrice(price)}`;
+      quickSaleProductInfo.classList.remove("hidden");
+    }
+
+    function renderQuickSaleSuggestions() {
+      const query = quickSaleProductSearch.value.trim();
+      if (!query || selectedQuickSaleProductId !== null) {
+        quickSaleProductSuggestions.innerHTML = "";
+        quickSaleProductSuggestions.classList.add("hidden");
+        return;
+      }
+      const normalizedQuery = query.toLocaleLowerCase();
+      const products = [...warehouseProductsById.values()]
+        .map(product => ({ product, ...normalizeStockAndPrice(product.stock, product.price) }))
+        .filter(({ product, stockQty, price }) =>
+          stockQty > 0 && price > 0 &&
+          String(product.name || "").toLocaleLowerCase().includes(normalizedQuery),
+        )
+        .sort((a, b) => String(a.product.name).localeCompare(String(b.product.name), "uz"))
+        .slice(0, 30);
+      quickSaleProductSuggestions.innerHTML = products.length
+        ? products.map(({ product, stockQty, price }) => {
+          const imageUrl = String(product.image_url || product.image_urls?.[0] || "").trim();
+          return `
+            <button class="product-suggestion quick-sale-suggestion" type="button" role="option"
+              aria-selected="false" data-quick-sale-product-id="${Number(product.id)}">
+              <span class="quick-sale-suggestion-thumb">
+                ${imageUrl ? `<img src="${esc(imageUrl)}" alt="" loading="lazy"
+                  onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden');">` : ""}
+                <span class="quick-sale-suggestion-placeholder${imageUrl ? " hidden" : ""}"
+                  aria-hidden="true">K</span>
+              </span>
+              <span class="quick-sale-suggestion-copy">
+                <strong class="quick-sale-suggestion-name">${esc(product.name)}</strong>
+                <span class="quick-sale-suggestion-meta">${stockQty} ta · ${esc(fmtPrice(price))}</span>
+              </span>
+            </button>
+          `;
+        }).join("")
+        : `<p class="product-suggestion-empty">Mos mahsulot topilmadi.</p>`;
+      quickSaleProductSuggestions.classList.remove("hidden");
+    }
+
+    function renderQuickSaleCart() {
+      const items = [...quickSaleCart.values()];
+      if (!items.length) {
+        quickSaleItems.innerHTML = `<p class="quick-sale-empty">Hozircha tovar qo‘shilmagan.</p>`;
+      } else {
+        quickSaleItems.innerHTML = items.map(item => `
+          <article class="quick-sale-line">
+            <div class="quick-sale-line-heading">
+              <strong>${esc(item.name)}</strong>
+              <span>${esc(fmtPrice(item.price))}</span>
+            </div>
+            <div class="quick-sale-line-total">
+              <span>${item.qty} × ${esc(fmtPrice(item.price))} = <strong>${esc(fmtPrice(item.qty * item.price))}</strong></span>
+              <button type="button" class="quick-sale-remove" data-remove-quick-sale="${item.product_id}"
+                aria-label="${esc(item.name)}ni o‘chirish">&times;</button>
+            </div>
+          </article>
+        `).join("");
+      }
+      const total = items.reduce((sum, item) => sum + item.qty * item.price, 0);
+      quickSaleTotal.textContent = fmtPrice(total);
+      confirmQuickSaleBtn.disabled = items.length === 0;
+    }
+
+    async function openQuickSaleModal() {
+      if (quickSaleModal.classList.contains("hidden")) {
+        window.history.pushState(
+          { ...(window.history.state || {}), quickSaleModal: true },
+          "",
+        );
+        quickSaleHistoryStateActive = true;
+      }
+      quickSaleCart.clear();
+      quickSaleNote.value = "";
+      quickSaleQuantity.value = "1";
+      quickSaleProductSearch.value = "";
+      selectedQuickSaleProductId = null;
+      quickSaleMessage.textContent = "Mahsulotlar yuklanmoqda...";
+      quickSaleProductSuggestions.innerHTML = "";
+      quickSaleProductSuggestions.classList.add("hidden");
+      quickSaleProductInfo.textContent = "";
+      quickSaleProductInfo.classList.add("hidden");
+      renderQuickSaleCart();
+      quickSaleModal.classList.remove("hidden");
+      tg?.BackButton?.show?.();
+
+      const loaded = await loadWarehouseStock();
+      if (!loaded) {
+        quickSaleMessage.textContent = "Mahsulotlar yuklanmadi. Qayta urinib ko‘ring.";
+        return;
+      }
+      const hasProducts = [...warehouseProductsById.values()].some(product => {
+        const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+        return stockQty > 0 && price > 0;
+      });
+      quickSaleMessage.textContent = hasProducts
+        ? ""
+        : "Sotish uchun qoldig‘i bor mahsulot topilmadi.";
+      quickSaleProductSearch.focus();
+    }
+
+    function closeQuickSaleModal(fromBrowserBack = false) {
+      if (quickSaleModal.classList.contains("hidden")) return;
+      quickSaleModal.classList.add("hidden");
+      tg?.BackButton?.hide?.();
+      if (quickSaleHistoryStateActive) {
+        quickSaleHistoryStateActive = false;
+        if (!fromBrowserBack) window.history.back();
+      }
+    }
+
+    function addQuickSaleProduct() {
+      const productId = Number(selectedQuickSaleProductId);
+      const product = warehouseProductsById.get(productId);
+      const quantity = Number(quickSaleQuantity.value);
+      if (!product) {
+        quickSaleMessage.textContent = "Mahsulotni qidirib, ro‘yxatdan tanlang.";
+        return;
+      }
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        quickSaleMessage.textContent = "Soni 1 yoki undan katta butun son bo‘lishi kerak.";
+        return;
+      }
+      const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+      const existing = quickSaleCart.get(productId);
+      const newQuantity = (existing?.qty || 0) + quantity;
+      if (newQuantity > stockQty) {
+        quickSaleMessage.textContent =
+          `Qoldiq yetarli emas: ${product.name} uchun omborda ${stockQty} ta bor.`;
+        return;
+      }
+      quickSaleCart.set(productId, {
+        product_id: productId,
+        name: product.name,
+        qty: newQuantity,
+        price,
+      });
+      quickSaleQuantity.value = "1";
+      quickSaleMessage.textContent = "";
+      renderQuickSaleCart();
+    }
+
+    async function submitQuickSale() {
+      if (!quickSaleCart.size) return;
+      confirmQuickSaleBtn.disabled = true;
+      quickSaleMessage.textContent = "Sotuv saqlanmoqda...";
+      try {
+        const res = await fetch("/api/warehouse/quick-sale", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({
+            items: [...quickSaleCart.values()].map(({ product_id, qty, price }) => ({
+              product_id,
+              qty,
+              price,
+            })),
+            note: quickSaleNote.value.trim(),
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        quickSaleCart.clear();
+        renderQuickSaleCart();
+        closeQuickSaleModal();
+        await Promise.all([loadWarehouseStock(), loadWarehouseHistory()]);
+        showAdminToast("Tez sotuv saqlandi");
+      } catch (error) {
+        quickSaleMessage.textContent = `Sotuvda xato: ${error.message}`;
+      } finally {
+        confirmQuickSaleBtn.disabled = quickSaleCart.size === 0;
+      }
+    }
+
     async function searchWarehouseProducts(query) {
       const requestSequence = ++warehouseSearchSequence;
       try {
@@ -1508,19 +1878,31 @@
           query !== warehouseProductName.value.trim()
         ) return;
         warehouseSearchResults = Array.isArray(data.products) ? data.products : [];
+        if (!warehouseSearchResults.length) {
+          warehouseProductSuggestions.innerHTML = "";
+          warehouseProductSuggestions.classList.add("hidden");
+          return;
+        }
         warehouseProductSuggestions.innerHTML = warehouseSearchResults.map(product => {
           const { stockQty, price } = normalizeStockAndPrice(product.stock, product.price);
+          const imageUrl = String(product.image_url || product.image_urls?.[0] || "").trim();
           return `
-            <button class="product-suggestion" type="button" role="option"
+            <button class="product-suggestion quick-sale-suggestion" type="button" role="option"
               aria-selected="false" data-warehouse-product-id="${Number(product.id)}">
-              ${esc(product.name)} — ${stockQty} ta — ${esc(fmtPrice(price))}
+              <span class="quick-sale-suggestion-thumb">
+                ${imageUrl ? `<img src="${esc(imageUrl)}" alt="" loading="lazy"
+                  onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden');">` : ""}
+                <span class="quick-sale-suggestion-placeholder${imageUrl ? " hidden" : ""}"
+                  aria-hidden="true">K</span>
+              </span>
+              <span class="quick-sale-suggestion-copy">
+                <strong class="quick-sale-suggestion-name">${esc(product.name)}</strong>
+                <span class="quick-sale-suggestion-meta">${stockQty} ta · ${esc(fmtPrice(price))}</span>
+              </span>
             </button>
           `;
         }).join("");
-        warehouseProductSuggestions.classList.toggle(
-          "hidden",
-          warehouseSearchResults.length === 0,
-        );
+        warehouseProductSuggestions.classList.remove("hidden");
       } catch (error) {
         if (requestSequence !== warehouseSearchSequence) return;
         warehouseProductSuggestions.innerHTML =
@@ -1533,6 +1915,53 @@
       "click",
       openWarehouseIntakeModal,
     );
+    document.getElementById("openQuickSale").addEventListener("click", openQuickSaleModal);
+    document.getElementById("closeQuickSale").addEventListener("click", closeQuickSaleModal);
+    document.getElementById("quickSaleBack").addEventListener("click", closeQuickSaleModal);
+    tg?.BackButton?.onClick?.(() => {
+      if (!quickSaleModal.classList.contains("hidden")) closeQuickSaleModal();
+    });
+    quickSaleModal.addEventListener("click", event => {
+      if (event.target === quickSaleModal) closeQuickSaleModal();
+      if (!event.target.closest(".quick-sale-product-field")) {
+        quickSaleProductSuggestions.classList.add("hidden");
+      }
+    });
+    quickSaleProductSearch.addEventListener("input", () => {
+      selectedQuickSaleProductId = null;
+      quickSaleMessage.textContent = "";
+      renderQuickSaleProductInfo();
+      renderQuickSaleSuggestions();
+    });
+    quickSaleProductSearch.addEventListener("focus", renderQuickSaleSuggestions);
+    quickSaleProductSuggestions.addEventListener("click", event => {
+      const option = event.target.closest("[data-quick-sale-product-id]");
+      if (!option) return;
+      const productId = Number(option.dataset.quickSaleProductId);
+      const product = warehouseProductsById.get(productId);
+      if (!product) return;
+      selectedQuickSaleProductId = productId;
+      quickSaleProductSearch.value = product.name || "";
+      quickSaleProductSuggestions.classList.add("hidden");
+      quickSaleMessage.textContent = "";
+      renderQuickSaleProductInfo();
+    });
+    document.getElementById("addQuickSaleItem").addEventListener("click", addQuickSaleProduct);
+    quickSaleItems.addEventListener("click", event => {
+      const button = event.target.closest("[data-remove-quick-sale]");
+      if (!button) return;
+      quickSaleCart.delete(Number(button.dataset.removeQuickSale));
+      renderQuickSaleCart();
+    });
+    confirmQuickSaleBtn.addEventListener("click", submitQuickSale);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !quickSaleModal.classList.contains("hidden")) {
+        closeQuickSaleModal();
+      }
+    });
+    window.addEventListener("popstate", () => {
+      if (quickSaleHistoryStateActive) closeQuickSaleModal(true);
+    });
     warehouseStockList.addEventListener("click", event => {
       const row = event.target.closest("[data-edit-stock-id]");
       if (!row) return;
@@ -1540,6 +1969,10 @@
       if (product) openWarehouseEditModal(product);
     });
     document.getElementById("closeWarehouseIntake").addEventListener(
+      "click",
+      closeWarehouseIntakeModal,
+    );
+    document.getElementById("backWarehouseIntake").addEventListener(
       "click",
       closeWarehouseIntakeModal,
     );
@@ -1568,7 +2001,7 @@
       warehousePrice.value = "";
       clearWarehouseProductSuggestions();
       const query = warehouseProductName.value.trim();
-      if (query.length < 2) return;
+      if (query.length < 1) return;
       warehouseSearchTimer = setTimeout(() => searchWarehouseProducts(query), 250);
     });
     warehouseProductSuggestions.addEventListener("click", event => {
@@ -1650,6 +2083,7 @@
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
+        adminSectionTabs.classList.toggle("hidden", target === "tabWarehouse");
         ["tabProducts", "tabOrders", "tabAdmins", "tabCategories", "tabWarehouse"].forEach(id => {
           document.getElementById(id).classList.toggle("hidden", id !== target);
         });
@@ -1678,7 +2112,7 @@
 
     function renderAdminProducts() {
       const box = document.getElementById("productsList");
-      const list = [...adminProductsById.values()]
+      const sortedList = [...adminProductsById.values()]
         .map((product, index) => ({ product, index }))
         .sort((a, b) => {
           const stockA = normalizeStockAndPrice(a.product.stock, 0).stockQty;
@@ -1690,8 +2124,20 @@
           return a.index - b.index;
         })
         .map(({ product }) => product);
+      const query = productListSearchInput.value.trim().toLowerCase();
+      const list = query
+        ? sortedList.filter(product => {
+            const searchableText = [
+              product.name,
+              product.brand,
+              product.id,
+              product.code,
+            ].map(value => String(value ?? "")).join(" ").toLowerCase();
+            return searchableText.includes(query);
+          })
+        : sortedList;
       if (!list.length) {
-        box.innerHTML = `<p class="msg">Hali mahsulot qo‘shilmagan.</p>`;
+        box.innerHTML = `<p class="msg">${query ? "Mos mahsulot topilmadi" : "Hali mahsulot qo‘shilmagan."}</p>`;
         return;
       }
 
@@ -1722,6 +2168,8 @@
       }).join("");
     }
 
+    productListSearchInput.addEventListener("input", renderAdminProducts);
+
     async function loadProducts() {
       const box = document.getElementById("productsList");
       try {
@@ -1750,6 +2198,7 @@
       priceInput.value = "";
       imgUrlInput.value = "";
       imgFileInput.value = "";
+      updateImageFileStatus();
       productImages = [];
       renderProductImagePreviews();
       clearProductEditState();
@@ -1787,6 +2236,7 @@
       }
       renderProductImagePreviews();
       imgFileInput.value = "";
+      updateImageFileStatus();
       descriptionInput.value = product.description || "";
       productFormTitle.textContent = "Mahsulotni tahrirlash";
       productSaveBtn.textContent = "O‘zgarishni saqlash";

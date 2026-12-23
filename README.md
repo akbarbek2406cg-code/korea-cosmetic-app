@@ -37,6 +37,9 @@ Mahsulot qo‘shish yoki tahrirlashda bir nechta rasm tanlash mumkin: birinchi r
 Mahsulot qo‘shishda narx va boshlang‘ich zaxira admin panelga kiritiladi. Ro‘yxatdagi
 `-1` va `+1` tugmalari zaxirani SQLite bazasida darhol o‘zgartiradi; 0 dan pastga tushirish
 mumkin emas. Zaxirasi 3 tadan kam mahsulotlar ro‘yxat boshida ko‘rsatiladi.
+**Admin → Ombor → Tez sotuv** orqali bir nechta mahsulotni bitta chekda sotish mumkin.
+Sotuvdan oldin barcha qoldiqlar tekshiriladi; yetarli bo‘lmasa hech bir mahsulot
+ayirilmaydi. Muvaffaqiyatli sotuv qoldiqlarni va ombor tarixini yangilaydi.
 
 Mahsulotni saqlash botga xabar yubormaydi. Saqlashdan keyin alohida **Botga xabar yuborish**
 tugmasi chiqadi; kerak bo‘lganda bosib, tasdiqlagandan keyin mahsulot tafsilotlarini faol bot
