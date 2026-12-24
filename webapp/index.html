@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Korea Cosmetic | Yangiyer & Xovos</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/webapp/style.css?v=9" />
+  <script src="/webapp/category-icons.js?v=20261224-1"></script>
+  <link rel="stylesheet" href="/webapp/style.css?v=18" />
   <style>
     .header-actions {
       display: flex;
@@ -207,6 +208,10 @@
             <path d="m17.5 4 .4-1.2.4 1.2 1.2.4-1.2.4-.4 1.2-.4-1.2-1.2-.4z" fill="currentColor" stroke="none"></path>
           </svg>
         </span>
+        <svg class="desktop-nav-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3.5 10 8.5-6.5 8.5 6.5"></path>
+          <path d="M5.5 9v10.5h13V9M9 19.5v-6h6v6"></path>
+        </svg>
         <span>Asosiy</span>
       </button>
       <button class="nav-item" id="navSearch" type="button">
@@ -227,6 +232,12 @@
             <path d="M8.5 20.5h7"></path>
           </svg>
         </span>
+        <svg class="desktop-nav-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="6" height="6" rx="1"></rect>
+          <rect x="14" y="4" width="6" height="6" rx="1"></rect>
+          <rect x="4" y="14" width="6" height="6" rx="1"></rect>
+          <rect x="14" y="14" width="6" height="6" rx="1"></rect>
+        </svg>
         <span>Mahsulotlar</span>
       </button>
       <button class="nav-item" id="navCart" type="button">
@@ -248,6 +259,10 @@
             <path d="m18.5 4 .5 1.5 1.5.5-1.5.5-.5 1.5L18 6.5l-1.5-.5L18 5.5z"></path>
           </svg>
         </span>
+        <svg class="desktop-nav-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3 19 6v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6l7-3Z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
         <span>Admin</span>
       </button>
     </nav>
@@ -275,15 +290,7 @@
         <h2 id="detailTitle" class="detail-title"></h2>
         <div class="detail-chips">
           <p id="detailStockStatus" class="detail-stock-status" role="status"></p>
-          <button id="detailIdChip" class="detail-id-chip" type="button"
-            aria-label="Mahsulot ID sini nusxalash">
-            <span>ID <span id="detailProductId"></span></span>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="8" y="8" width="13" height="13" rx="2"></rect>
-              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
-            </svg>
-          </button>
+          <span id="detailVolumeChip" class="detail-volume-chip" hidden></span>
         </div>
         <p id="detailPrice" class="detail-price"></p>
         <section class="detail-description">
@@ -425,7 +432,7 @@
 
   <!-- Customer Order Status Modal -->
   <div id="ordersModal" class="modal hidden">
-    <div class="modal-content">
+    <div class="modal-content orders-modal-content">
       <div class="modal-header">
         <div class="orders-header-title">
           <button id="backToCart" class="orders-back-btn" type="button"
@@ -543,6 +550,11 @@
 
     function formatPrice(num) {
       return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+    }
+
+    function formatProductVolume(value) {
+      const volume = String(value ?? "").trim();
+      return /^\d+(?:[.,]\d+)?$/.test(volume) ? `${volume} ml` : volume;
     }
 
     function showToast(message) {
@@ -721,6 +733,11 @@
       };
     }
 
+    function closeDetail() {
+      detailModal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
     async function loadProducts(category = activeCategory, silent = false) {
       activeCategory = category;
       if (!silent && !allProducts.length) {
@@ -780,15 +797,24 @@
 
       featuredIndex %= featured.length;
       const desktopView = window.matchMedia("(min-width: 768px)").matches;
-      const visibleProducts = desktopView && featured.length > 1
-        ? [featured[featuredIndex], featured[(featuredIndex + 1) % featured.length]]
-        : [featured[featuredIndex]];
+      const wideDesktopView = window.matchMedia("(min-width: 1024px)").matches;
+      const visibleCount = desktopView
+        ? Math.min(wideDesktopView ? 3 : 2, featured.length)
+        : 1;
+      const visibleProducts = Array.from({ length: visibleCount }, (_, offset) =>
+        featured[(featuredIndex + offset) % featured.length]
+      );
       banner.classList.remove("hidden");
-      banner.innerHTML = visibleProducts.map((product, index) => `
+      banner.innerHTML = visibleProducts.map((product, index) => {
+        const volume = formatProductVolume(product.volume);
+        return `
         <article class="featured-slide" onclick="openDetail(${product.id})">
           <div class="featured-copy">
             <span class="featured-badge">Yangi</span>
             <span class="featured-brand">${escHtml(product.brand)}</span>
+            ${wideDesktopView && volume
+              ? `<span class="featured-volume">Hajmi: ${escHtml(volume)}</span>`
+              : ""}
             <h2 class="featured-title">${escHtml(product.name)}</h2>
             <div class="featured-actions">
               <strong class="featured-price">${formatPrice(product.price)}</strong>
@@ -814,12 +840,13 @@
             </div>
           ` : ""}
         </article>
-      `).join("");
+      `;
+      }).join("");
 
-      if (featured.length > 1 && (!desktopView || featured.length > 2)) {
+      if (featured.length > visibleCount) {
         featuredBannerTimer = setInterval(() => {
           if (!document.hidden) {
-            featuredIndex = (featuredIndex + (desktopView ? 2 : 1)) % featured.length;
+            featuredIndex = (featuredIndex + visibleCount) % featured.length;
             renderFeaturedBanner();
           }
         }, 5000);
@@ -832,6 +859,7 @@
     }
 
     window.matchMedia("(min-width: 768px)").addEventListener("change", renderFeaturedBanner);
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", renderFeaturedBanner);
 
     function renderProducts(list) {
       productCount.textContent = `${list.length} ta`;
@@ -841,6 +869,7 @@
       }
       productsGrid.innerHTML = list.map(p => {
         const qty = Number(p.stock_qty ?? 0);
+        const volume = formatProductVolume(p.volume);
         const actionBtn = qty > 0
           ? `<button class="quick-add" onclick="event.stopPropagation(); addToCart(${p.id}, 1)" aria-label="Qo‘shish">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -858,7 +887,7 @@
             </div>
             <span class="card-brand">${escHtml(p.brand)}</span>
             <h3 class="card-title">${escHtml(p.name)}</h3>
-            ${p.volume ? `<span class="card-volume">${escHtml(p.volume)}</span>` : ""}
+            ${volume ? `<span class="card-volume">${escHtml(volume)}</span>` : ""}
             <div class="card-footer">
               <span class="card-price">${formatPrice(p.price)}</span>
               ${actionBtn}
@@ -877,7 +906,10 @@
 
       document.getElementById("detailBrand").textContent = p.brand;
       document.getElementById("detailTitle").textContent = p.name;
-      document.getElementById("detailProductId").textContent = p.id;
+      const volumeChip = document.getElementById("detailVolumeChip");
+      const volume = String(p.volume ?? "").trim();
+      volumeChip.textContent = volume;
+      volumeChip.hidden = !volume;
       document.getElementById("detailPrice").textContent = formatPrice(p.price);
       const stockStatus = document.getElementById("detailStockStatus");
       const stockClass = qty <= 0 ? "out-of-stock" : qty <= 3 ? "low-stock" : "in-stock";
@@ -908,6 +940,7 @@
             </button>
           `).join("")
         : "";
+      document.body.style.overflow = "hidden";
       detailModal.classList.remove("hidden");
       renderDetailActions();
     }
@@ -975,14 +1008,14 @@
       }
     };
 
-    document.getElementById("detailIdChip").onclick = () => {
-      if (selectedProduct) copyText(String(selectedProduct.id), "ID nusxalandi");
-    };
     document.getElementById("detailShareBtn").onclick = openAdminTelegram;
     document.getElementById("detailCopyLinkBtn").onclick = () => {
       if (selectedProduct) copyText(getProductUrl(selectedProduct), "Havola nusxalandi");
     };
-    document.getElementById("closeDetail").onclick = () => detailModal.classList.add("hidden");
+    document.getElementById("closeDetail").onclick = closeDetail;
+    detailModal.addEventListener("click", event => {
+      if (event.target === detailModal) closeDetail();
+    });
 
     function addToCart(id, qty = 1) {
       const product = (fullCatalog.length ? fullCatalog : allProducts).find(p => p.id === id);
@@ -1033,6 +1066,10 @@
         "aria-label",
         totalQty ? `Savatcha, ${totalQty} ta mahsulot` : "Savatcha",
       );
+      const isCartEmpty = cart.length === 0;
+      orderForm.classList.toggle("is-empty", isCartEmpty);
+      cartItemsEl.classList.toggle("is-empty", isCartEmpty);
+      cartTotalEl.parentElement.classList.toggle("is-empty", isCartEmpty);
       orderSubmitButton.disabled = !cart.length || isSubmittingOrder;
       orderSubmitButton.setAttribute("aria-busy", String(isSubmittingOrder));
       renderDetailActions();
@@ -1316,7 +1353,7 @@
 
     const openCart = () => { updateCartUI(); cartModal.classList.remove("hidden"); };
     document.getElementById("detailGoCart").onclick = () => {
-      detailModal.classList.add("hidden");
+      closeDetail();
       openCart();
     };
     document.getElementById("cartBtn").onclick = openCart;
@@ -1339,7 +1376,23 @@
     document.getElementById("navSearch").onclick = () => searchInput.focus();
     document.getElementById("navHome").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
     document.getElementById("navWishlist").onclick = () => {
-      document.querySelector(".section-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.innerWidth <= 768) {
+        const categories = document.getElementById("categories");
+        if (!categories) return;
+        const stickyHeader = document.querySelector(".sticky-top");
+        const headerHeight = stickyHeader?.offsetHeight ?? 0;
+        const categoriesTop = categories.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: Math.max(0, categoriesTop - headerHeight),
+          behavior: "smooth",
+        });
+        return;
+      }
+
+      const target = window.matchMedia("(min-width: 1024px)").matches
+        ? document.getElementById("categories")
+        : document.querySelector(".section-title");
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     document.querySelectorAll(".nav-item").forEach(item => {
       item.addEventListener("click", () => {
@@ -1367,15 +1420,15 @@
       }
     }
 
-    function uniqueCategoryNames(categories) {
-      const seen = new Set(["barchasi"]);
-      return categories.reduce((names, category) => {
+    function uniqueCategoryEntries(categories) {
+      const seen = new Set();
+      return categories.reduce((entries, category) => {
         const name = String(category?.name ?? "").trim();
-        const key = name.toLocaleLowerCase();
-        if (!name || seen.has(key)) return names;
+        const key = name.toLowerCase();
+        if (!name || seen.has(key)) return entries;
         seen.add(key);
-        names.push(name);
-        return names;
+        entries.push({ ...category, name });
+        return entries;
       }, []);
     }
 
@@ -1390,24 +1443,31 @@
         const res = await fetch("/api/categories", { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const categories = uniqueCategoryNames(
+        const categories = uniqueCategoryEntries(
           Array.isArray(data.categories) ? data.categories : []
         );
-        const names = ["Barchasi", ...categories];
+        const allCategory = categories.find(category =>
+          category.name.toLowerCase() === "barchasi"
+        ) || { name: "Barchasi", icon: "grid" };
+        const categoryEntries = [
+          allCategory,
+          ...categories.filter(category => category !== allCategory),
+        ];
+        const names = categoryEntries.map(category => category.name);
         const currentNames = [...container.querySelectorAll(".cat-btn")]
           .map(button => button.dataset.cat);
         if (names.length === currentNames.length &&
             names.every((name, index) => name === currentNames[index])) return;
 
         const scrollLeft = container.scrollLeft;
-        const selectedCategory = names.find(name =>
-          name.toLocaleLowerCase() === activeCategory.toLocaleLowerCase()
-        ) || "Barchasi";
-        const categoryWasRemoved = selectedCategory !== activeCategory;
-        container.innerHTML = names.map(name => `
-          <button class="cat-btn ${name === selectedCategory ? "active" : ""}"
-                  data-cat="${escHtml(name)}"
-                  type="button">${escHtml(name)}</button>
+        const selectedCategory = categoryEntries.find(category =>
+          category.name.toLowerCase() === activeCategory.toLowerCase()
+        ) || allCategory;
+        const categoryWasRemoved = selectedCategory.name !== activeCategory;
+        container.innerHTML = categoryEntries.map(category => `
+          <button class="cat-btn ${category.name === selectedCategory.name ? "active" : ""}"
+                  data-cat="${escHtml(category.name)}"
+                  type="button">${window.categoryIconHtml(category.icon, category.icon_color)}<span>${escHtml(category.name)}</span></button>
         `).join("");
         container.scrollLeft = scrollLeft;
 
@@ -1419,7 +1479,7 @@
             loadProducts(button.dataset.cat);
           });
         });
-        if (categoryWasRemoved) loadProducts(selectedCategory);
+        if (categoryWasRemoved) loadProducts(selectedCategory.name);
       } catch (err) {
         console.warn("Kategoriyalarni yuklashda xatolik:", err);
       } finally {

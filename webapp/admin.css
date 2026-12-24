@@ -226,6 +226,11 @@ body {
   box-shadow: 0 4px 10px rgba(165, 70, 105, 0.18);
 }
 
+.admin-quick-sale-open {
+  width: 100%;
+  margin-bottom: 9px;
+}
+
 .warehouse-intake-modal {
   align-items: stretch;
   justify-content: stretch;
@@ -284,19 +289,13 @@ body {
 
 .warehouse-title-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   align-items: stretch;
 }
 
 .warehouse-title-row > button {
   width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 700;
-  white-space: normal;
 }
 
 .quick-sale-modal {

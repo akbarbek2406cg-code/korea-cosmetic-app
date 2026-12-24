@@ -239,6 +239,28 @@ CATEGORY_DEFAULT_ICONS = {
     "SPF": "sun",
     "Krem": "jar",
 }
+CATEGORY_ICON_COLORS = {
+    "grid": "#cf456d",
+    "drop": "#1684a0",
+    "sparkles": "#8a4fc0",
+    "pill": "#4979b8",
+    "sun": "#c28000",
+    "jar": "#cf6545",
+    "leaf": "#4b8c45",
+    "mask": "#7851b8",
+    "foam": "#208c91",
+    "lipstick": "#cc4568",
+    "hair": "#348564",
+    "body": "#b86822",
+    "makeup": "#cc4568",
+    "shampoo": "#348564",
+    "perfume": "#a54669",
+    "heart": "#c94f70",
+    "nails": "#b24c79",
+    "bag": "#a46c50",
+    "bath": "#268c91",
+    "gift": "#9b68b5",
+}
 CATEGORY_STICKER_MIGRATION = {
     "🛍️": "grid",
     "💧": "drop",
@@ -252,40 +274,36 @@ CATEGORY_STICKER_MIGRATION = {
     "🪮": "hair",
     "🌸": "sparkles",
 }
+CATEGORY_ICON_RULES = (
+    (("barchasi", "hammasi", "all", "все", "товары"), "grid"),
+    (("spf", "quyosh", "zashita", "himoya", "sun", "sunscreen", "solnech", "солнц", "защит"), "sun"),
+    (("toner", "tonik", "тонер", "тоник"), "drop"),
+    (("serum", "essensiya", "essence", "ampoule", "ампул", "эссен"), "sparkles"),
+    (("makyaj", "makiyaj", "boyoq", "bo'yoq", "pomada", "pudra", "tush", "rumyana", "tonal", "ten", "kosmetika", "qalam", "kontur", "blesk", "makeup", "lipstick", "губ"), "makeup"),
+    (("soch maska", "hair mask"), "shampoo"),
+    (("soch", "shanpun", "shampun", "balzam", "konditsioner", "keratinga", "hair", "волос", "шампун"), "shampoo"),
+    (("dori", "darmon", "vitamin", "tabletka", "kapsula", "malham", "apteka", "tibbiy", "shifo", "dorilar", "medicine", "medication", "pharmacy", "tablet", "таблет", "лекарств", "аптек", "капсул"), "pill"),
+    (("krem", "cream", "moistur", "emulsion", "эмульс", "крем"), "jar"),
+    (("yuz", "penka", "essensiya", "niqob", "maska", "mask", "patch", "skrabs", "piling", "face", "очищ", "пен"), "drop"),
+    (("atir", "parfyum", "parfum", "sprey", "mist", "xushbo'y", "xushbo‘y", "perfume", "fragrance"), "perfume"),
+    (("bola", "bolalar", "chaqaloq", "baby", "дет"), "heart"),
+    (("tirnoq", "lak", "manikyur", "pedikyur", "nail", "ногт"), "nails"),
+    (("aksessuar", "cho'tka", "cho‘tka", "salfetka", "paxta", "taroq", "rezinka", "accessor", "расчес"), "bag"),
+    (("tana", "sovun", "gel", "dush", "loson", "skrab", "dezodorant", "body", "soap", "shower", "wash", "yuv", "foam", "ko'pik", "ko‘pik", "koʻpik"), "bath"),
+    (("oil", "moy", "масло", "yog'"), "drop"),
+    (("aloe", "aloy", "leaf", "centella", "сентел", "барьер"), "leaf"),
+)
 
 
 def category_icon_for_name(name: str) -> str:
-    normalized = name.casefold()
-    rules = (
-        (("barchasi", "hammasi", "all", "все", "товары"), "grid"),
-        (
-            (
-                "dori",
-                "dorixona",
-                "medicine",
-                "medication",
-                "pharmacy",
-                "tablet",
-                "таблет",
-                "лекарств",
-                "аптек",
-                "капсул",
-            ),
-            "pill",
-        ),
-        (("spf", "quyosh", "sun", "sunscreen", "solnech", "солнц", "защит"), "sun"),
-        (("toner", "tonik", "тонер", "тоник"), "drop"),
-        (("serum", "эссен", "essence", "ampoule", "ампул"), "sparkles"),
-        (("oil", "moy", "масло", "yog'"), "drop"),
-        (("clean", "wash", "yuv", "foam", "penka", "ko'pik", "ko‘pik", "koʻpik", "очищ", "пен"), "foam"),
-        (("mask", "niqob", "маск"), "mask"),
-        (("lip", "lab", "pomada", "губ", "lipstick"), "lipstick"),
-        (("hair", "soch", "волос", "shampun", "шампун"), "hair"),
-        (("krem", "cream", "moistur", "emulsion", "эмульс", "крем"), "jar"),
-        (("aloe", "aloy", "leaf", "centella", "сентел", "барьер"), "leaf"),
-        (("body", "tana", "тело"), "body"),
+    normalized = (
+        name.casefold()
+        .replace("’", "'")
+        .replace("‘", "'")
+        .replace("ʻ", "'")
+        .replace("ʼ", "'")
     )
-    for keywords, icon in rules:
+    for keywords, icon in CATEGORY_ICON_RULES:
         if any(keyword in normalized for keyword in keywords):
             return icon
     return "sparkles"
@@ -504,6 +522,7 @@ def init_db() -> None:
                 name TEXT NOT NULL UNIQUE,
                 sort_order INTEGER DEFAULT 0,
                 icon TEXT NOT NULL DEFAULT 'sparkles',
+                icon_color TEXT NOT NULL DEFAULT '#8a4fc0',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
             """
@@ -513,6 +532,11 @@ def init_db() -> None:
             for row in conn.execute("PRAGMA table_info(categories)").fetchall()
         }
         category_icon_added = "icon" not in category_columns
+        category_icon_color_added = "icon_color" not in category_columns
+        if category_icon_color_added:
+            conn.execute(
+                "ALTER TABLE categories ADD COLUMN icon_color TEXT NOT NULL DEFAULT '#8a4fc0'"
+            )
         if category_icon_added:
             conn.execute(
                 "ALTER TABLE categories ADD COLUMN icon TEXT NOT NULL DEFAULT 'sparkles'"
@@ -527,17 +551,25 @@ def init_db() -> None:
                 "UPDATE categories SET icon = ? WHERE icon = ?",
                 (icon, sticker),
             )
-        for name, icon in conn.execute("SELECT name, icon FROM categories").fetchall():
-            inferred_icon = category_icon_for_name(name)
-            if icon == "sparkles" and inferred_icon != "sparkles":
+        if category_icon_added:
+            for name, icon in conn.execute("SELECT name, icon FROM categories").fetchall():
+                inferred_icon = category_icon_for_name(name)
+                if icon == "sparkles" and inferred_icon != "sparkles":
+                    conn.execute(
+                        "UPDATE categories SET icon = ? WHERE name = ?",
+                        (inferred_icon, name),
+                    )
+        if category_icon_color_added:
+            for name, icon in conn.execute("SELECT name, icon FROM categories").fetchall():
                 conn.execute(
-                    "UPDATE categories SET icon = ? WHERE name = ?",
-                    (inferred_icon, name),
+                    "UPDATE categories SET icon_color = ? WHERE name = ?",
+                    (CATEGORY_ICON_COLORS.get(icon, CATEGORY_ICON_COLORS["sparkles"]), name),
                 )
         for index, name in enumerate(("Barchasi", "Toner", "Serum", "SPF", "Krem"), start=1):
+            icon = CATEGORY_DEFAULT_ICONS[name]
             conn.execute(
-                "INSERT OR IGNORE INTO categories (name, sort_order, icon) VALUES (?, ?, ?)",
-                (name, index, CATEGORY_DEFAULT_ICONS[name]),
+                "INSERT OR IGNORE INTO categories (name, sort_order, icon, icon_color) VALUES (?, ?, ?, ?)",
+                (name, index, icon, CATEGORY_ICON_COLORS[icon]),
             )
         conn.commit()
 
@@ -1875,7 +1907,7 @@ async def api_list_categories() -> dict[str, Any]:
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            "SELECT id, name, icon FROM categories ORDER BY sort_order, name"
+            "SELECT id, name, icon, icon_color FROM categories ORDER BY sort_order, name"
         ).fetchall()
     return {"ok": True, "categories": [dict(r) for r in rows]}
 
@@ -1888,7 +1920,7 @@ async def api_admin_list_categories(
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            "SELECT id, name, sort_order, icon FROM categories ORDER BY sort_order, name"
+            "SELECT id, name, sort_order, icon, icon_color FROM categories ORDER BY sort_order, name"
         ).fetchall()
     return {"ok": True, "categories": [dict(r) for r in rows]}
 
@@ -1906,7 +1938,10 @@ async def api_add_category(
         raise HTTPException(status_code=400, detail="Kategoriya nomi 80 belgidan oshmasligi kerak.")
     if name.lower() == "barchasi":
         raise HTTPException(status_code=400, detail="Barchasi kategoriya sifatida qo‘shiladi.")
-    icon = category_icon_for_name(name)
+    icon = str(payload.get("icon") or category_icon_for_name(name)).strip()
+    if icon not in CATEGORY_ICON_COLORS:
+        raise HTTPException(status_code=400, detail="Noto‘g‘ri kategoriya ikonasi.")
+    icon_color = CATEGORY_ICON_COLORS[icon]
 
     with sqlite3.connect(DB_PATH) as conn:
         exists = conn.execute(
@@ -1919,11 +1954,11 @@ async def api_add_category(
             "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM categories"
         ).fetchone()
         conn.execute(
-            "INSERT INTO categories (name, sort_order, icon) VALUES (?, ?, ?)",
-            (name, sort_row[0], icon),
+            "INSERT INTO categories (name, sort_order, icon, icon_color) VALUES (?, ?, ?, ?)",
+            (name, sort_row[0], icon, icon_color),
         )
         conn.commit()
-    return {"ok": True, "icon": icon}
+    return {"ok": True, "icon": icon, "icon_color": icon_color}
 
 
 @app.delete("/api/admin/categories/{category_id}")

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel | Korea Cosmetic</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="/webapp/category-icons.js?v=20261221-3"></script>
+  <script src="/webapp/category-icons.js?v=20261224-1"></script>
   <style>
     :root {
       --bg: #f4edf1;
@@ -182,17 +182,18 @@
       transform: scale(.98);
     }
     .warehouse-tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
     .warehouse-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
+    .warehouse-title-row > button { width: 100%; }
     .warehouse-title-row h2 { margin: 0; }
     .warehouse-add-btn {
       flex: 0 0 auto;
@@ -601,6 +602,82 @@
       color: var(--muted);
       font-size: 12px;
     }
+    .category-icon-picker {
+      margin-top: 10px;
+    }
+    .category-icon-picker-toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      text-align: left;
+    }
+    .category-icon-picker-arrow {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+    }
+    .category-icon-picker-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows .22s ease, opacity .18s ease;
+    }
+    .category-icon-picker-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .category-icon-picker-content {
+      min-height: 0;
+      overflow: hidden;
+      padding-top: 0;
+      transition: padding-top .22s ease;
+    }
+    .category-icon-picker-panel.open .category-icon-picker-content {
+      padding-top: 8px;
+    }
+    .category-icon-options {
+      display: grid;
+      grid-template-columns: repeat(6, 38px);
+      gap: 7px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .category-icon-picker-panel,
+      .category-icon-picker-content {
+        transition: none;
+      }
+    }
+    .category-icon-option {
+      display: inline-flex;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .category-icon-option.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(165, 70, 105, .14);
+    }
+    .category-icon-option .category-icon-wrap {
+      width: 28px;
+      height: 28px;
+      flex-basis: 28px;
+      border-radius: 8px;
+    }
+    .category-icon-option .category-icon {
+      width: 17px;
+      height: 17px;
+    }
     .category-icon-wrap {
       display: inline-flex;
       width: 26px;
@@ -660,7 +737,9 @@
       border-radius: 50%;
     }
     .product-list-grid .list-item {
+      display: flex;
       min-width: 0;
+      flex-direction: column;
       margin-top: 0;
     }
     .product-list-grid .product-list-card.stock-low {
@@ -702,15 +781,20 @@
       line-height: 1.3;
     }
     .product-list-grid .product-row-actions {
+      display: flex;
       width: 100%;
-      gap: 5px;
-      margin-top: 7px;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 7px;
     }
     .product-list-grid .product-row-actions button {
-      min-width: 0;
-      flex: 1;
-      padding: 6px 8px;
-      font-size: 11.5px;
+      width: 100%;
+      text-align: center;
+      padding: 7px 10px;
+      font-size: 13px;
+      white-space: nowrap;
+      box-sizing: border-box;
     }
     .list-top {
       display: flex;
@@ -760,7 +844,6 @@
       flex: 0 0 16px;
     }
     .product-row-actions {
-      flex-wrap: nowrap;
       margin-top: 0;
     }
     button:disabled {
@@ -820,7 +903,7 @@
       .product-list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
-  <link rel="stylesheet" href="/webapp/admin.css?v=7" />
+  <link rel="stylesheet" href="/webapp/admin.css?v=9" />
 </head>
 <body>
   <div class="app-container">
@@ -850,6 +933,9 @@
       </nav>
     </header>
 
+    <button id="adminQuickSale" class="quick-sale-open admin-quick-sale-open" type="button">
+      Tez sotuv
+    </button>
     <nav class="tabs">
       <button class="tab-btn" data-tab="tabProducts" type="button">
         <span class="tab-icon" aria-hidden="true">
@@ -869,15 +955,6 @@
         </span>
         <span>Buyurtmalar</span>
       </button>
-      <button class="tab-btn hidden" data-super-admin-only data-tab="tabAdmins" type="button">
-        <span class="tab-icon" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="8" r="3"></circle>
-            <path d="M3.5 19c.3-3.1 2.2-4.8 5.5-4.8s5.2 1.7 5.5 4.8M16 5.5a3 3 0 0 1 0 5.8M17 14.5c2.2.6 3.4 2.1 3.6 4.5"></path>
-          </svg>
-        </span>
-        <span>Adminlar</span>
-      </button>
       <button class="tab-btn" data-tab="tabCategories" type="button">
         <span class="tab-icon" aria-hidden="true">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -888,6 +965,15 @@
           </svg>
         </span>
         <span>Kategoriyalar</span>
+      </button>
+      <button class="tab-btn hidden" data-super-admin-only data-tab="tabAdmins" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="3"></circle>
+            <path d="M3.5 19c.3-3.1 2.2-4.8 5.5-4.8s5.2 1.7 5.5 4.8M16 5.5a3 3 0 0 1 0 5.8M17 14.5c2.2.6 3.4 2.1 3.6 4.5"></path>
+          </svg>
+        </span>
+        <span>Adminlar</span>
       </button>
     </nav>
 
@@ -976,9 +1062,9 @@
       <div id="orderMsg" class="msg"></div>
     </section>
 
-    <!-- 3. ADMINLAR -->
+    <!-- 4. ADMINLAR -->
     <section id="tabAdmins" class="card hidden">
-      <h2>3. Telegram ID orqali admin qo‘shish</h2>
+      <h2>4. Adminlar</h2>
       <form id="adminForm" class="stack">
         <div class="field">
           <label>Telegram ID</label>
@@ -994,9 +1080,9 @@
       <div id="adminsList"><p class="msg">Yuklanmoqda...</p></div>
     </section>
 
-    <!-- 4. KATEGORIYALAR -->
+    <!-- 3. KATEGORIYALAR -->
     <section id="tabCategories" class="card hidden">
-      <h2>4. Kategoriyalar</h2>
+      <h2>3. Kategoriyalar</h2>
       <form id="categoryForm" class="stack">
         <div class="field">
           <label>Yangi kategoriya nomi</label>
@@ -1005,6 +1091,18 @@
         <div class="category-icon-preview" aria-live="polite">
           <span id="categoryIconPreview"></span>
           <span id="categoryIconStatus">Kategoriya nomini yozing — nafis ikonka avtomatik tanlanadi.</span>
+        </div>
+        <div class="category-icon-picker">
+          <button id="categoryIconPickerToggle" class="category-icon-picker-toggle" type="button"
+            aria-expanded="false" aria-controls="categoryIconPickerPanel">
+            <span>Boshqa ikonka tanlash</span>
+            <span id="categoryIconPickerArrow" class="category-icon-picker-arrow" aria-hidden="true">⌄</span>
+          </button>
+          <div id="categoryIconPickerPanel" class="category-icon-picker-panel" aria-hidden="true" inert>
+            <div class="category-icon-picker-content">
+              <div id="categoryIconPicker" class="category-icon-options" role="group" aria-label="Kategoriya ikonkasi"></div>
+            </div>
+          </div>
         </div>
         <button type="submit" class="btn-primary">Kategoriya qo‘shish</button>
       </form>
@@ -1015,8 +1113,7 @@
     <!-- 5. OMBOR -->
     <section id="tabWarehouse" class="card hidden">
       <div class="warehouse-title-row">
-        <button id="openQuickSale" class="quick-sale-open" type="button">Tez sotuv</button>
-        <button id="openWarehouseIntake" class="warehouse-add-btn" type="button">+ Tovar qo‘shish</button>
+        <button id="openWarehouseIntake" class="warehouse-add-btn quick-sale-open" type="button">+ Tovar qo‘shish</button>
       </div>
       <div class="warehouse-tabs" role="tablist" aria-label="Ombor bo‘limlari">
         <button id="warehouseStockTab" class="warehouse-tab-btn active" type="button" role="tab"
@@ -1185,7 +1282,12 @@
     const cancelProductEditBtn = document.getElementById("cancelProductEditBtn");
     const sendProductBotBtn = document.getElementById("sendProductBotBtn");
     const productListSearchInput = document.getElementById("productListSearch");
+    const categoryIconPicker = document.getElementById("categoryIconPicker");
+    const categoryIconPickerToggle = document.getElementById("categoryIconPickerToggle");
+    const categoryIconPickerPanel = document.getElementById("categoryIconPickerPanel");
+    const categoryIconPickerArrow = document.getElementById("categoryIconPickerArrow");
     const adminSectionTabs = document.querySelector(".tabs");
+    const adminQuickSaleBtn = document.getElementById("adminQuickSale");
     const warehouseSearchInput = document.getElementById("warehouseSearchInput");
     const warehouseIntakeModal = document.getElementById("warehouseIntakeModal");
     const quickSaleModal = document.getElementById("quickSaleModal");
@@ -1214,6 +1316,7 @@
     const saveWarehouseIntakeBtn = document.getElementById("saveWarehouseIntake");
     const adminToast = document.getElementById("adminToast");
     let botUserCount = null;
+    let selectedCategoryIcon = "sparkles";
     let savedProductId = null;
     let savedProductName = "";
     let editingProductId = null;
@@ -1915,7 +2018,7 @@
       "click",
       openWarehouseIntakeModal,
     );
-    document.getElementById("openQuickSale").addEventListener("click", openQuickSaleModal);
+    document.getElementById("adminQuickSale").addEventListener("click", openQuickSaleModal);
     document.getElementById("closeQuickSale").addEventListener("click", closeQuickSaleModal);
     document.getElementById("quickSaleBack").addEventListener("click", closeQuickSaleModal);
     tg?.BackButton?.onClick?.(() => {
@@ -2084,6 +2187,7 @@
         btn.classList.add("active");
         const target = btn.dataset.tab;
         adminSectionTabs.classList.toggle("hidden", target === "tabWarehouse");
+        adminQuickSaleBtn.classList.toggle("hidden", target === "tabWarehouse");
         ["tabProducts", "tabOrders", "tabAdmins", "tabCategories", "tabWarehouse"].forEach(id => {
           document.getElementById(id).classList.toggle("hidden", id !== target);
         });
@@ -2584,7 +2688,7 @@
         box.innerHTML = list.map(c => `
           <div class="list-item">
             <div class="list-top">
-              <div class="category-name">${window.categoryIconHtml(c.icon)}<strong>${esc(c.name)}</strong></div>
+              <div class="category-name">${window.categoryIconHtml(c.icon, c.icon_color)}<strong>${esc(c.name)}</strong></div>
               ${c.name.toLowerCase() !== "barchasi"
                 ? `<button class="btn-danger" onclick="deleteCategory(${c.id})">O‘chirish</button>`
                 : `<span class="badge badge-new">Asosiy</span>`}
@@ -2604,23 +2708,23 @@
       const submitButton = form.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       submitButton.textContent = "Ikonka saqlanmoqda...";
-      msg.textContent = "Kategoriya nomiga mos nafis ikonka saqlanmoqda.";
+      msg.textContent = "Tanlangan ikonka saqlanmoqda.";
 
       try {
         const res = await fetch("/api/admin/categories", {
           method: "POST",
           headers: { "Content-Type": "application/json", ...adminHeaders() },
-          body: JSON.stringify({ name }),
+          body: JSON.stringify({ name, icon: selectedCategoryIcon }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           msg.textContent = `Xato: ${data.detail || res.status}`;
           return;
         }
-        document.getElementById("categoryIconPreview").innerHTML = window.categoryIconHtml(data.icon);
-        document.getElementById("categoryIconStatus").textContent = "Nafis ikonka tanlandi.";
+        renderCategoryIconChoice(data.icon, "Nafis ikonka tanlandi.", data.icon_color);
         msg.textContent = "Kategoriya va uning ikonasi saqlandi.";
         form.reset();
+        renderCategoryIconChoice(window.categoryIconForName(""), "Kategoriya nomini yozing — nafis ikonka avtomatik tanlanadi.");
         await Promise.all([loadCategories(), loadCategoryOptions(name)]);
       } catch (err) {
         msg.textContent = `Kategoriya qo‘shilmadi: ${err.message}`;
@@ -2630,15 +2734,55 @@
       }
     });
 
-    document.getElementById("categoryIconPreview").innerHTML = window.categoryIconHtml("sparkles");
-    document.getElementById("newCategoryName").addEventListener("input", (e) => {
-      const name = e.target.value.trim();
-      const icon = window.categoryIconForName(name);
-      document.getElementById("categoryIconPreview").innerHTML = window.categoryIconHtml(icon);
-      document.getElementById("categoryIconStatus").textContent = name
-        ? "Nafis ikonka avtomatik tanlandi."
-        : "Kategoriya nomini yozing — nafis ikonka avtomatik tanlanadi.";
+    categoryIconPicker.innerHTML = window.categoryIconOptions.map(({ key, label }) => `
+      <button class="category-icon-option" type="button" data-category-icon="${key}"
+        title="${label}" aria-label="${label} ikonkasi" aria-pressed="false">
+        ${window.categoryIconHtml(key)}
+      </button>
+    `).join("");
+
+    function renderCategoryIconChoice(icon, status, savedColor) {
+      selectedCategoryIcon = icon;
+      document.getElementById("categoryIconPreview").innerHTML =
+        window.categoryIconHtml(icon, savedColor);
+      document.getElementById("categoryIconStatus").textContent = status;
+      categoryIconPicker.querySelectorAll("[data-category-icon]").forEach(button => {
+        const isSelected = button.dataset.categoryIcon === icon;
+        button.classList.toggle("selected", isSelected);
+        button.setAttribute("aria-pressed", String(isSelected));
+      });
+    }
+
+    categoryIconPickerToggle.addEventListener("click", () => {
+      const isExpanded = categoryIconPickerToggle.getAttribute("aria-expanded") !== "true";
+      categoryIconPickerToggle.setAttribute("aria-expanded", String(isExpanded));
+      categoryIconPickerArrow.textContent = isExpanded ? "⌃" : "⌄";
+      categoryIconPickerPanel.classList.toggle("open", isExpanded);
+      categoryIconPickerPanel.setAttribute("aria-hidden", String(!isExpanded));
+      categoryIconPickerPanel.inert = !isExpanded;
     });
+
+    categoryIconPicker.addEventListener("click", event => {
+      const button = event.target.closest("[data-category-icon]");
+      if (!button) return;
+      const option = window.categoryIconOptions.find(item => item.key === button.dataset.categoryIcon);
+      renderCategoryIconChoice(button.dataset.categoryIcon, `Qo‘lda tanlandi: ${option.label}.`);
+    });
+
+    document.getElementById("newCategoryName").addEventListener("input", event => {
+      const name = event.target.value.trim();
+      const icon = window.categoryIconForName(name);
+      renderCategoryIconChoice(
+        icon,
+        name
+          ? "Nafis ikonka avtomatik tanlandi."
+          : "Kategoriya nomini yozing — nafis ikonka avtomatik tanlanadi."
+      );
+    });
+    renderCategoryIconChoice(
+      window.categoryIconForName(""),
+      "Kategoriya nomini yozing — nafis ikonka avtomatik tanlanadi."
+    );
 
     async function deleteCategory(id) {
       if (!confirm("Kategoriyani o‘chirishni xohlaysizmi?")) return;
