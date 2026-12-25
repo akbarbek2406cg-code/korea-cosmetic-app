@@ -713,6 +713,15 @@ body {
   background: linear-gradient(180deg, #fff5f8 0%, #fff 220px);
 }
 
+.cart-modal-body,
+.cart-modal-footer {
+  display: contents;
+}
+
+.cart-modal-footer .submit-btn {
+  margin-top: 16px;
+}
+
 .cart-modal-header {
   display: flex;
   justify-content: space-between;
@@ -909,8 +918,6 @@ body {
   font-size: 13.5px;
   line-height: 1.45;
   color: #443f4d;
-  margin-bottom: 16px;
-  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
@@ -1587,6 +1594,7 @@ body {
 
 .detail-modal-content {
   display: flex;
+  position: relative;
   z-index: 2001;
   width: min(100%, 560px);
   max-width: 560px;
@@ -1600,6 +1608,10 @@ body {
   border-radius: 28px 28px 0 0;
   background: #fff;
   scrollbar-width: none;
+}
+
+.detail-scroll-content {
+  display: contents;
 }
 
 .detail-modal-content::-webkit-scrollbar {
@@ -1806,12 +1818,19 @@ body {
 }
 
 .detail-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   color: #4c4448;
   font-size: 15px;
   line-height: 1.55;
-  white-space: pre-line;
+  white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.detail-desc p {
+  margin: 0;
 }
 
 .delivery-note {
@@ -2099,9 +2118,440 @@ body {
   }
 }
 
+@media (max-width: 767px), (max-device-width: 767px) {
+  .cart-modal-content {
+    display: flex;
+    height: 72vh;
+    height: min(72dvh, 720px);
+    min-height: 55vh;
+    max-height: 88vh;
+    max-height: min(88dvh, 880px);
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cart-modal-header {
+    flex: 0 0 auto;
+  }
+
+  .cart-items {
+    min-height: 0;
+    max-height: none;
+    flex: 1 1 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cart-items.is-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 8px 2px;
+  }
+
+  .cart-items.is-empty .cart-empty {
+    width: 100%;
+    margin: 0;
+  }
+
+  .cart-total {
+    flex: 0 0 auto;
+  }
+
+  .order-form {
+    min-height: 0;
+    max-height: min(38vh, 320px);
+    flex: 0 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .order-form .submit-btn {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    background: linear-gradient(115deg, #b55f7a, #9f4d6a);
+  }
+
+  .detail-modal-content {
+    max-height: 92vh;
+    max-height: min(92dvh, 920px);
+    overflow: hidden;
+  }
+
+  .detail-scroll-content {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 28px;
+  }
+
+  .detail-sheet-top {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    flex: 0 0 54px;
+    margin-bottom: -54px;
+  }
+
+  .detail-action-bar {
+    position: relative;
+    bottom: auto;
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  #navSearch {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .cart-modal-content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: none;
+    max-height: 100vh;
+    max-height: 100dvh;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .cart-modal-header {
+    flex-shrink: 0;
+    margin-bottom: 0;
+    padding: 16px;
+  }
+
+  .cart-modal-body {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    padding: 0 16px 16px;
+  }
+
+  .cart-modal-body .cart-items {
+    max-height: none;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .cart-modal-body .cart-total {
+    flex-shrink: 0;
+  }
+
+  .cart-modal-body .order-form {
+    max-height: none;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .cart-modal-footer {
+    display: block;
+    flex-shrink: 0;
+    border-top: 1px solid #f1e2e8;
+    background-color: #fff;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .cart-modal-footer .submit-btn {
+    position: static;
+    z-index: auto;
+    bottom: auto;
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .categories {
     scroll-margin-top: 90px;
+  }
+
+  .delivery-note {
+    align-items: stretch;
+    gap: 15px;
+    padding: 18px 16px;
+    font-size: 14px;
+  }
+
+  .delivery-note-row {
+    justify-content: flex-start;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .delivery-note-row svg {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+  }
+
+  .detail-body {
+    padding-bottom: 12px;
+  }
+
+  .detail-scroll-content {
+    padding-bottom: 0;
+  }
+
+  .delivery-desktop-copy {
+    display: none;
+  }
+
+  .delivery-mobile-copy {
+    display: inline !important;
+  }
+
+  .delivery-note-row.delivery-payment-row {
+    display: flex !important;
+  }
+
+  .delivery-payment-icons {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .delivery-payment-icons img {
+    display: block;
+    width: auto;
+    height: 22px;
+    flex: 0 0 auto;
+    object-fit: contain;
+  }
+
+  .delivery-note-row.delivery-payment-row {
+    gap: 8px;
+  }
+
+  .delivery-payment-copy {
+    flex-shrink: 0;
+  }
+
+  #paymentType.mobile-taxi-payment-hidden {
+    display: none;
+  }
+
+  #paymentType.mobile-warehouse-pickup-hidden {
+    display: none;
+  }
+
+  .cart-modal .mobile-pickup-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #efd8e1;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #fff5f8, #fff);
+    box-shadow: 0 4px 12px rgba(91, 52, 68, 0.07);
+    color: #2d2226;
+  }
+
+  .mobile-pickup-info h3 {
+    margin: 0;
+    color: #2d2226;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .mobile-pickup-steps {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 21px;
+    color: #2d2226;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .mobile-pickup-payments {
+    display: grid;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #efd8e1;
+  }
+
+  .mobile-pickup-payments h4 {
+    margin: 0;
+    color: #2d2226;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .mobile-pickup-payment-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mobile-pickup-payment-options img {
+    display: block;
+    width: auto;
+    height: 22px;
+    max-width: 48px;
+    object-fit: contain;
+  }
+
+  .mobile-pickup-cash {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2d2226;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .mobile-pickup-cash svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+  }
+
+  .cart-modal .mobile-card-payment {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px;
+    border: 1px solid #efd8e1;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #fff5f8, #fff);
+    box-shadow: 0 4px 12px rgba(91, 52, 68, 0.07);
+  }
+
+  .mobile-card-payment-brands {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mobile-card-payment-brands img {
+    display: block;
+    width: auto;
+    height: 22px;
+    max-width: 48px;
+    object-fit: contain;
+  }
+
+  .mobile-card-payment h3 {
+    margin: 0;
+    color: #71354d;
+    font-size: 14px;
+  }
+
+  .mobile-card-number-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .mobile-card-number {
+    min-width: 0;
+    color: #3f2933;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+  }
+
+  .mobile-card-copy {
+    align-self: flex-start;
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border: 1px solid #e8cbd6;
+    border-radius: 10px;
+    background: #fff;
+    color: #9f4d6a;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobile-card-owner,
+  .mobile-card-note {
+    margin: 0;
+    color: #6f6067;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .mobile-card-owner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .mobile-card-owner strong {
+    color: #49333d;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .mobile-card-note {
+    padding-top: 8px;
+    border-top: 1px solid #f1e2e8;
+    color: #3a2b30;
+    font-weight: 700;
+  }
+
+  .cart-modal .delivery-option-copy small {
+    color: #3a2b30;
+    font-weight: 600;
+  }
+
+  .cart-modal #customerLocation,
+  .cart-modal #customerAddress,
+  .cart-modal #paymentType {
+    color: #3a2b30;
+    font-weight: 600;
+  }
+
+  .cart-modal #customerAddress::placeholder {
+    color: #3a2b30;
+    font-weight: 600;
+  }
+
+  .cart-modal .mobile-card-copy {
+    color: #71354d;
+    font-weight: 600;
+  }
+
+  .cart-modal .mobile-card-owner {
+    color: #756970;
+    font-size: 12px;
+    font-weight: 500;
   }
 }
 

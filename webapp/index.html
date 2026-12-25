@@ -6,7 +6,7 @@
   <title>Korea Cosmetic | Yangiyer & Xovos</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="/webapp/category-icons.js?v=20261224-1"></script>
-  <link rel="stylesheet" href="/webapp/style.css?v=18" />
+  <link rel="stylesheet" href="/webapp/style.css?v=24" />
   <style>
     .header-actions {
       display: flex;
@@ -272,52 +272,62 @@
   <!-- Product Detail Modal -->
   <div id="detailModal" class="modal detail-modal hidden">
     <div class="modal-content detail-modal-content">
-      <section class="detail-hero" aria-label="Mahsulot rasmlari">
+      <div class="detail-scroll-content">
         <div class="detail-sheet-top">
           <span class="detail-handle" aria-hidden="true"></span>
           <button id="closeDetail" class="close-btn detail-close-btn" type="button"
             aria-label="Yopish">&times;</button>
         </div>
-        <div class="detail-img-wrap">
-          <img id="detailImg" src="" alt="" />
-        </div>
-        <div id="detailGalleryDots" class="detail-gallery-dots" role="group"
-          aria-label="Rasmni tanlash" hidden></div>
-        <div id="detailImageThumbs" class="detail-image-thumbs" hidden></div>
-      </section>
-      <section class="detail-body">
-        <p id="detailBrand" class="detail-brand"></p>
-        <h2 id="detailTitle" class="detail-title"></h2>
-        <div class="detail-chips">
-          <p id="detailStockStatus" class="detail-stock-status" role="status"></p>
-          <span id="detailVolumeChip" class="detail-volume-chip" hidden></span>
-        </div>
-        <p id="detailPrice" class="detail-price"></p>
-        <section class="detail-description">
-          <h3>TAVSIF</h3>
-          <p id="detailDesc" class="detail-desc"></p>
+        <section class="detail-hero" aria-label="Mahsulot rasmlari">
+          <div class="detail-img-wrap">
+            <img id="detailImg" src="" alt="" />
+          </div>
+          <div id="detailGalleryDots" class="detail-gallery-dots" role="group"
+            aria-label="Rasmni tanlash" hidden></div>
+          <div id="detailImageThumbs" class="detail-image-thumbs" hidden></div>
         </section>
-        <div class="delivery-note">
-          <div class="delivery-note-row">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
-              <circle cx="12" cy="10" r="2.5"></circle>
-            </svg>
-            <span>Yangiyer va Xovos bo‘yicha mavjud / buyurtma asosida</span>
+        <section class="detail-body">
+          <p id="detailBrand" class="detail-brand"></p>
+          <h2 id="detailTitle" class="detail-title"></h2>
+          <div class="detail-chips">
+            <p id="detailStockStatus" class="detail-stock-status" role="status"></p>
+            <span id="detailVolumeChip" class="detail-volume-chip" hidden></span>
           </div>
-          <div class="delivery-note-row">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 6h11v11H3z"></path>
-              <path d="M14 10h4l3 3v4h-7z"></path>
-              <circle cx="7.5" cy="18" r="1.5"></circle>
-              <circle cx="17.5" cy="18" r="1.5"></circle>
-            </svg>
-            <span>Yetkazib berish narxi alohida hisoblanadi</span>
+          <p id="detailPrice" class="detail-price"></p>
+          <section class="detail-description">
+            <h3>TAVSIF</h3>
+            <div id="detailDesc" class="detail-desc"></div>
+          </section>
+          <div class="delivery-note">
+            <div class="delivery-note-row">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+              </svg>
+              <span class="delivery-desktop-copy">Yangiyer va Xovos bo‘yicha mavjud / buyurtma asosida</span>
+              <span class="delivery-mobile-copy hidden">Yangiyer va Xovos bo‘yicha yetkazib beramiz</span>
+            </div>
+            <div class="delivery-note-row delivery-payment-row hidden">
+              <span class="delivery-payment-icons" aria-hidden="true">
+                <img src="/webapp/uzcard.svg" alt="" />
+                <img src="/webapp/humo.png" alt="" />
+              </span>
+              <span class="delivery-payment-copy">To‘lovlar: Uzcard va Humo</span>
+            </div>
+            <div class="delivery-note-row">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h11v11H3z"></path>
+                <path d="M14 10h4l3 3v4h-7z"></path>
+                <circle cx="7.5" cy="18" r="1.5"></circle>
+                <circle cx="17.5" cy="18" r="1.5"></circle>
+              </svg>
+              <span>Yetkazib berish narxi alohida hisoblanadi</span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
       <div class="detail-action-bar">
         <button id="detailAddBtn" class="detail-add-btn" type="button">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -389,44 +399,92 @@
           <button id="closeCart" class="close-btn" type="button" aria-label="Yopish">&times;</button>
         </div>
       </div>
-      <p id="cartNotice" class="cart-notice hidden" aria-live="polite"></p>
-      <div id="cartItems" class="cart-items"></div>
-      <div class="cart-total">
-        <span>Jami:</span>
-        <strong id="cartTotal">0 so‘m</strong>
+      <div class="cart-modal-body">
+        <p id="cartNotice" class="cart-notice hidden" aria-live="polite"></p>
+        <div id="cartItems" class="cart-items"></div>
+        <div class="cart-total">
+          <span>Jami:</span>
+          <strong id="cartTotal">0 so‘m</strong>
+        </div>
+        <form id="orderForm" class="order-form">
+          <input type="text" id="customerName" placeholder="Ismingiz" required />
+          <input type="tel" id="customerPhone" placeholder="Telefon (+998 90 ...)" required />
+          <fieldset class="delivery-options">
+            <legend>Yetkazib berish usuli</legend>
+            <label class="delivery-option selected">
+              <input type="radio" name="delivery_type" value="taxi_client_paid" checked />
+              <span class="delivery-option-copy">
+                <strong>Taksi orqali yetkazib berish</strong>
+                <small>Buyurtmangiz taksi orqali yuboriladi, taksi pulini o‘zingiz to‘laysiz.</small>
+              </span>
+            </label>
+            <label class="delivery-option">
+              <input type="radio" name="delivery_type" value="warehouse_pickup" />
+              <span class="delivery-option-copy">
+                <strong>Ombordan olib ketish</strong>
+                <small>Yangiyer va Xovos bo‘yicha kelishilgan holda ombordan olib ketishingiz mumkin.</small>
+              </span>
+            </label>
+          </fieldset>
+          <select id="customerLocation">
+            <option value="Yangiyer">Yangiyer shahri</option>
+            <option value="Xovos">Xovos tumani</option>
+            <option value="">Hudud (ixtiyoriy)</option>
+          </select>
+          <input type="text" id="customerAddress" placeholder="Mo‘ljal yoki ko‘cha, uy (ixtiyoriy)" />
+          <select id="paymentType" required>
+            <option value="Naqd">Naqd pul (olgan paytda)</option>
+            <option value="Karta (Click/Payme)">Karta orqali (Click / Payme)</option>
+          </select>
+          <section id="mobilePickupInfo" class="mobile-pickup-info hidden"
+            aria-labelledby="mobilePickupInfoTitle">
+            <h3 id="mobilePickupInfoTitle">Ombordan olib ketish tartibi</h3>
+            <ol class="mobile-pickup-steps">
+              <li>Buyurtma berganingizdan so‘ng admin siz bilan bog‘lanib, aniq manzil va vaqtni kelishadi.</li>
+              <li>Mahsulotni olib ketayotganda tekshirib olishingiz mumkin.</li>
+            </ol>
+            <div class="mobile-pickup-payments">
+              <h4>To‘lov usullari:</h4>
+              <div class="mobile-pickup-payment-options">
+                <img src="/webapp/uzcard.svg" alt="Uzcard orqali to‘lov" />
+                <img src="/webapp/humo.png" alt="Humo orqali to‘lov" />
+                <span class="mobile-pickup-cash">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M6 9h.01M18 15h.01"></path>
+                  </svg>
+                  <span>Naqd pul</span>
+                </span>
+              </div>
+            </div>
+          </section>
+          <section id="mobileCardPayment" class="mobile-card-payment hidden"
+            aria-labelledby="mobileCardPaymentTitle">
+            <div class="mobile-card-payment-brands" aria-label="To‘lov kartalari">
+              <img src="/webapp/uzcard.svg" alt="Uzcard" />
+              <img src="/webapp/humo.png" alt="Humo" />
+            </div>
+            <h3 id="mobileCardPaymentTitle">Karta orqali to‘lov</h3>
+            <div class="mobile-card-number-row">
+              <strong id="mobilePaymentCardNumber" class="mobile-card-number"></strong>
+              <button id="copyMobilePaymentCard" class="mobile-card-copy" type="button">
+                Nusxa olish
+              </button>
+            </div>
+            <p class="mobile-card-owner">
+              Karta egasi: <strong id="mobilePaymentCardOwner"></strong>
+            </p>
+            <p class="mobile-card-note">
+              Taksi orqali yetkazib berishda to‘lov faqat karta orqali oldindan amalga oshiriladi.
+            </p>
+          </section>
+        </form>
       </div>
-      <form id="orderForm" class="order-form">
-        <input type="text" id="customerName" placeholder="Ismingiz" required />
-        <input type="tel" id="customerPhone" placeholder="Telefon (+998 90 ...)" required />
-        <fieldset class="delivery-options">
-          <legend>Yetkazib berish usuli</legend>
-          <label class="delivery-option selected">
-            <input type="radio" name="delivery_type" value="taxi_client_paid" checked />
-            <span class="delivery-option-copy">
-              <strong>Taksi orqali yetkazib berish</strong>
-              <small>Buyurtmangiz taksi orqali yuboriladi, taksi pulini o‘zingiz to‘laysiz.</small>
-            </span>
-          </label>
-          <label class="delivery-option">
-            <input type="radio" name="delivery_type" value="warehouse_pickup" />
-            <span class="delivery-option-copy">
-              <strong>Ombordan olib ketish</strong>
-              <small>Yangiyer va Xovos bo‘yicha kelishilgan holda ombordan olib ketishingiz mumkin.</small>
-            </span>
-          </label>
-        </fieldset>
-        <select id="customerLocation">
-          <option value="Yangiyer">Yangiyer shahri</option>
-          <option value="Xovos">Xovos tumani</option>
-          <option value="">Hudud (ixtiyoriy)</option>
-        </select>
-        <input type="text" id="customerAddress" placeholder="Mo‘ljal yoki ko‘cha, uy (ixtiyoriy)" />
-        <select id="paymentType" required>
-          <option value="Naqd">Naqd pul (olgan paytda)</option>
-          <option value="Karta (Click/Payme)">Karta orqali (Click / Payme)</option>
-        </select>
-        <button type="submit" class="submit-btn">Buyurtma berish</button>
-      </form>
+      <div class="cart-modal-footer">
+        <button type="submit" form="orderForm" class="submit-btn">Buyurtma berish</button>
+      </div>
     </div>
   </div>
 
@@ -452,8 +510,10 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
   <script>
+    const PAYMENT_CARD_NUMBER = "8600 0000 0000 0000";
+    const PAYMENT_CARD_OWNER = "AKBARBEK XUDOYNAZAROV";
+    const ADMIN_TELEGRAM_USERNAME = ""; // Keyinchalik @ siz username yoziladi
     const tg = window.Telegram?.WebApp;
-    const ADMIN_TELEGRAM_USERNAME = "";
     const BOT_USERNAME = "";
     if (tg) {
       try { tg.ready(); tg.expand(); } catch (e) {}
@@ -530,8 +590,20 @@
     const searchInput = document.getElementById("searchInput");
     const searchSuggestions = document.getElementById("searchSuggestions");
     const orderForm = document.getElementById("orderForm");
-    const orderSubmitButton = orderForm.querySelector('button[type="submit"]');
+    const orderSubmitButton = document.querySelector("#cartModal .cart-modal-footer .submit-btn");
+    const paymentType = document.getElementById("paymentType");
+    const mobilePickupInfo = document.getElementById("mobilePickupInfo");
+    const mobileCardPayment = document.getElementById("mobileCardPayment");
+    const mobileCartMedia = window.matchMedia("(max-width: 768px)");
+    let warehousePaymentType = paymentType.value;
+    let mobileTaxiPaymentForced = false;
     let isSubmittingOrder = false;
+
+    document.getElementById("mobilePaymentCardNumber").textContent = PAYMENT_CARD_NUMBER;
+    document.getElementById("mobilePaymentCardOwner").textContent = PAYMENT_CARD_OWNER;
+    document.getElementById("copyMobilePaymentCard").addEventListener("click", () => {
+      copyText(PAYMENT_CARD_NUMBER, "Karta raqami nusxalandi");
+    });
 
     function updateDeliverySelection() {
       const taxiSelected =
@@ -541,11 +613,31 @@
       });
       document.getElementById("customerLocation").classList.toggle("hidden", !taxiSelected);
       document.getElementById("customerAddress").classList.toggle("hidden", !taxiSelected);
+
+      const mobileTaxiSelected = mobileCartMedia.matches && taxiSelected;
+      const mobilePickupSelected = mobileCartMedia.matches && !taxiSelected;
+      mobilePickupInfo.classList.toggle("hidden", !mobilePickupSelected);
+      mobileCardPayment.classList.toggle("hidden", !mobileTaxiSelected);
+      paymentType.classList.toggle("mobile-taxi-payment-hidden", mobileTaxiSelected);
+      paymentType.classList.toggle("mobile-warehouse-pickup-hidden", mobilePickupSelected);
+      if (mobileTaxiSelected) {
+        if (!mobileTaxiPaymentForced) warehousePaymentType = paymentType.value;
+        paymentType.value = "Karta (Click/Payme)";
+        mobileTaxiPaymentForced = true;
+      } else {
+        if (mobileTaxiPaymentForced) paymentType.value = warehousePaymentType;
+        mobileTaxiPaymentForced = false;
+      }
     }
 
     document.querySelectorAll('input[name="delivery_type"]').forEach(input => {
       input.addEventListener("change", updateDeliverySelection);
     });
+    paymentType.addEventListener("change", () => {
+      const selectedDelivery = document.querySelector('input[name="delivery_type"]:checked')?.value;
+      if (selectedDelivery === "warehouse_pickup") warehousePaymentType = paymentType.value;
+    });
+    mobileCartMedia.addEventListener("change", updateDeliverySelection);
     updateDeliverySelection();
 
     function formatPrice(num) {
@@ -626,6 +718,33 @@
         }
       }
       window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openMobileProductQuestion() {
+      if (!selectedProduct) return;
+      const adminUsername = ADMIN_TELEGRAM_USERNAME.trim().replace(/^@/, "");
+      if (!adminUsername) {
+        showToast("Admin Telegram havolasi tez orada ulanadi");
+        return;
+      }
+
+      const volume = formatProductVolume(selectedProduct.volume);
+      const price = formatPrice(selectedProduct.price);
+      const productDetails = volume ? `${volume}, ${price}` : price;
+      const message = `Assalomu alaykum! "${selectedProduct.name}" (${productDetails}) haqida so‘ramoqchi edim.`;
+      const url = `https://t.me/${adminUsername}?text=${encodeURIComponent(message)}`;
+      const telegramWebApp = window.Telegram?.WebApp;
+
+      if (typeof telegramWebApp?.openTelegramLink === "function") {
+        try {
+          telegramWebApp.openTelegramLink(url);
+          return;
+        } catch (err) {
+          console.warn("Telegram havolasini Mini App orqali ochib bo‘lmadi:", err);
+        }
+      }
+
+      window.open(url, "_blank");
     }
 
     function getLaunchProductId() {
@@ -916,7 +1035,20 @@
       stockStatus.textContent = qty <= 0 ? "Tugagan" : qty <= 3 ? "Kam qoldi" : "Mavjud";
       stockStatus.classList.remove("in-stock", "low-stock", "out-of-stock");
       stockStatus.classList.add(stockClass);
-      document.getElementById("detailDesc").textContent = p.description;
+      const detailDescription = document.getElementById("detailDesc");
+      const descriptionLines = String(p.description ?? "")
+        .trim()
+        .replace(/\r\n?/g, "\n")
+        .replace(/\n\s*\n+/g, "\n")
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean);
+      detailDescription.replaceChildren();
+      descriptionLines.forEach(line => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = line;
+        detailDescription.append(paragraph);
+      });
       const imgEl = document.getElementById("detailImg");
       imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = FALLBACK_IMG; };
       const imageUrls = Array.isArray(p.image_urls) && p.image_urls.length
@@ -1008,7 +1140,13 @@
       }
     };
 
-    document.getElementById("detailShareBtn").onclick = openAdminTelegram;
+    const detailShareButton = document.getElementById("detailShareBtn");
+    detailShareButton.onclick = openAdminTelegram;
+    detailShareButton.addEventListener("click", event => {
+      if (!window.matchMedia("(max-width: 768px)").matches) return;
+      event.stopImmediatePropagation();
+      openMobileProductQuestion();
+    }, true);
     document.getElementById("detailCopyLinkBtn").onclick = () => {
       if (selectedProduct) copyText(getProductUrl(selectedProduct), "Havola nusxalandi");
     };
