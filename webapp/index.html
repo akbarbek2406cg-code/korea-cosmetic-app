@@ -178,7 +178,7 @@
           <circle cx="10.5" cy="10.5" r="6.5"></circle>
           <path d="m15.5 15.5 5 5"></path>
         </svg>
-        <input type="text" id="searchInput" class="search-input" placeholder="Mahsulot yoki brend qidirish (COSRX, Anua...)"
+        <input type="text" id="searchInput" class="search-input" placeholder="Mahsulot yoki brend qidirish"
           autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions" />
         <div id="searchSuggestions" class="search-suggestions hidden" role="listbox" aria-label="Qidiruv natijalari"></div>
       </div>
@@ -805,7 +805,7 @@
             onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
           <span class="search-suggestion-info">
             <strong>${escHtml(product.name)}</strong>
-            <small>${escHtml(product.brand)} · ${escHtml(product.category)}</small>
+            <small>${product.brand ? `Brend: ${escHtml(product.brand)} · ` : ""}${escHtml(product.category)}</small>
           </span>
           <strong class="search-suggestion-price">${formatPrice(product.price)}</strong>
         </button>
@@ -819,7 +819,7 @@
 
     function normalizeProduct(raw, index) {
       const name = String(raw?.name || raw?.title || "Mahsulot").trim();
-      const brand = String(raw?.brand || raw?.code || "K-Beauty").trim();
+      const brand = String(raw?.brand ?? "").trim();
       const category = String(raw?.category || "Barchasi").trim();
       const skinType = String(raw?.skin_type || "Barcha teri turlariga").trim();
       const volume = String(raw?.volume || "").trim();
@@ -1004,7 +1004,7 @@
               <img src="${escHtml(p.image_url)}" alt="${escHtml(p.name)}"
                 onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
             </div>
-            <span class="card-brand">${escHtml(p.brand)}</span>
+            ${p.brand ? `<span class="card-brand">${escHtml(p.brand)}</span>` : ""}
             <h3 class="card-title">${escHtml(p.name)}</h3>
             ${volume ? `<span class="card-volume">${escHtml(volume)}</span>` : ""}
             <div class="card-footer">

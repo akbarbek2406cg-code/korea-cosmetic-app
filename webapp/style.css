@@ -2896,3 +2896,51 @@ body {
     box-shadow: 0 6px 14px rgba(112, 69, 87, 0.12);
   }
 }
+
+@media (max-width: 768px) {
+  .card {
+    gap: 5px;
+  }
+
+  .card-image-wrap {
+    margin-bottom: 0;
+  }
+
+  .card-brand {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .card-title {
+    display: -webkit-box;
+    min-height: 40px;
+    margin: 0;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .card-volume {
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .card-price {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .card-brand:not(:empty)::before,
+  .detail-brand:not(:empty)::before {
+    content: "Brend: ";
+  }
+}
