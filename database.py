@@ -269,14 +269,37 @@ async def accept_order(order_id: int, admin_id: int, admin_name: str):
         for item in items:
             try:
                 qty = max(0, int(float(item.get("qty", 0) or 0)))
-                product_id = int(item.get("id") or 0)
+                product_id = int(item.get("id") or item.get("product_id") or 0)
             except (TypeError, ValueError):
                 qty = 0
                 product_id = 0
             if product_id and qty:
+                # Get product name and price for warehouse history
+                async with db.execute("SELECT name, price FROM products WHERE id = ?", (product_id,)) as p_cursor:
+                    p_row = await p_cursor.fetchone()
+                    product_name = str(p_row["name"]) if p_row else str(item.get("name") or "")
+                    narx = int(p_row["price"]) if p_row and p_row["price"] is not None else int(float(item.get("price", 0) or 0))
+
                 await db.execute(
                     "UPDATE products SET stock = MAX(0, stock - ?) WHERE id = ?",
                     (qty, product_id),
+                )
+                await db.execute(
+                    """
+                    INSERT INTO warehouse_history (
+                        product_id, product_name, sale_type, quantity,
+                        unit_price, total_price, note
+                    )
+                    VALUES (?, ?, 'Buyurtma', ?, ?, ?, ?)
+                    """,
+                    (
+                        product_id,
+                        product_name,
+                        qty,
+                        narx,
+                        qty * narx,
+                        f"Buyurtma #{order_id} ({admin_name})",
+                    ),
                 )
 
         await db.commit()

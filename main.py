@@ -1042,7 +1042,9 @@ async def api_warehouse_quick_sale(
             sale_items.append(
                 {
                     "product_id": product_id,
+                    "id": product_id,
                     "product_name": product_name,
+                    "name": product_name,
                     "qty": sale["qty"],
                     "price": current_price,
                     "total_price": line_total,
@@ -1050,6 +1052,43 @@ async def api_warehouse_quick_sale(
                 }
             )
             total_price += line_total
+
+        # Insert quick-sale order into orders table
+        orders_items_json = json.dumps([
+            {
+                "id": si["product_id"],
+                "product_id": si["product_id"],
+                "name": si["product_name"],
+                "qty": si["qty"],
+                "price": si["price"],
+                "total_price": si["total_price"]
+            }
+            for si in sale_items
+        ], ensure_ascii=False)
+
+        conn.execute(
+            """
+            INSERT INTO orders (
+                user_name, phone, location, address, delivery_type,
+                payment_type, items_json, total_price, status,
+                handled_by, accepted_by_name, status_updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?, ?, CURRENT_TIMESTAMP)
+            """,
+            (
+                "Tez sotuv",
+                "—",
+                "Ombor",
+                note,
+                "warehouse_pickup",
+                "Tez sotuv",
+                orders_items_json,
+                total_price,
+                "Tez sotuv",
+                "Tez sotuv",
+            ),
+        )
+
         conn.commit()
 
     return {"ok": True, "items": sale_items, "total_price": total_price}
@@ -1916,11 +1955,32 @@ async def api_accept_order(
         if newly_accepted:
             for it in items:
                 qty = int(float(it.get("qty", 0) or 0))
-                pid = it.get("id")
+                pid = it.get("id") or it.get("product_id")
                 if pid and qty > 0:
+                    p_row = conn.execute("SELECT name, price FROM products WHERE id = ?", (pid,)).fetchone()
+                    product_name = str(p_row["name"]) if p_row else str(it.get("name") or "")
+                    narx = int(p_row["price"]) if p_row and p_row["price"] is not None else int(float(it.get("price", 0) or 0))
+
                     conn.execute(
                         "UPDATE products SET stock = MAX(0, stock - ?) WHERE id = ?",
                         (qty, pid),
+                    )
+                    conn.execute(
+                        """
+                        INSERT INTO warehouse_history (
+                            product_id, product_name, sale_type, quantity,
+                            unit_price, total_price, note
+                        )
+                        VALUES (?, ?, 'Buyurtma', ?, ?, ?, ?)
+                        """,
+                        (
+                            pid,
+                            product_name,
+                            qty,
+                            narx,
+                            qty * narx,
+                            f"Buyurtma #{order_id} ({accepting_admin_name})",
+                        ),
                     )
             conn.commit()
 
