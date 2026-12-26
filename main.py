@@ -17,17 +17,43 @@ from urllib.parse import parse_qsl, urlsplit
 
 import aiosqlite
 import httpx
+from aiogram.types import Update
 from dotenv import dotenv_values
 from fastapi import FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from config import DB_NAME
+from bot import dp, get_bot
+from config import DB_NAME, WEBHOOK_SECRET
 
 app = FastAPI(title="Korea Cosmetic Admin & Mini App API")
 MAX_FEATURED_PRODUCTS = 4
 logger = logging.getLogger(__name__)
 _local_admin_request: ContextVar[bool] = ContextVar("local_admin_request", default=False)
+
+
+@app.post("/telegram/webhook")
+async def telegram_webhook(
+    request: Request,
+    x_telegram_bot_api_secret_token: str | None = Header(default=None),
+) -> dict[str, bool]:
+    if not WEBHOOK_SECRET:
+        raise HTTPException(status_code=503, detail="WEBHOOK_SECRET serverda sozlanmagan.")
+    if not hmac.compare_digest(x_telegram_bot_api_secret_token or "", WEBHOOK_SECRET):
+        raise HTTPException(status_code=403, detail="Webhook secret noto‘g‘ri.")
+    try:
+        telegram_bot = get_bot()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    try:
+        update = Update.model_validate(
+            await request.json(),
+            context={"bot": telegram_bot},
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="Telegram update formati noto‘g‘ri.") from exc
+    await dp.feed_update(telegram_bot, update)
+    return {"ok": True}
 
 
 @app.middleware("http")
@@ -318,13 +344,15 @@ app.add_middleware(
 )
 @app.on_event("startup")
 async def startup_database():
-    init_db()
+    loop = asyncio.get_running_loop()
+    await loop.run_in_executor(None, init_db)
 
 
 
 
 def init_db() -> None:
-    with sqlite3.connect(DB_PATH) as conn:
+    with sqlite3.connect(DB_PATH, timeout=30.0) as conn:
+        conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS products (
