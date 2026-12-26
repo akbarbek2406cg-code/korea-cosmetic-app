@@ -122,6 +122,11 @@ ADMIN_ACCESS_TOKEN = str(os.getenv("ADMIN_ACCESS_TOKEN") or "").strip()
 TEMPORARY_ADMIN_ID = "temporary-password-admin"
 ORDER_GROUP_ID = str(os.getenv("ORDER_GROUP_ID") or _CONFIG_ORDER_GROUP_ID or "").strip()
 
+ADMIN_TELEGRAM_USERNAME = str(os.getenv("ADMIN_TELEGRAM_USERNAME") or "").strip()
+BOT_USERNAME = str(os.getenv("BOT_USERNAME") or "").strip()
+PAYMENT_CARD_NUMBER = str(os.getenv("PAYMENT_CARD_NUMBER") or "").strip()
+PAYMENT_CARD_HOLDER = str(os.getenv("PAYMENT_CARD_HOLDER") or "").strip()
+
 _BOT_TOKEN_PLACEHOLDERS = {
     "",
     "sizning_bot_tokeningiz",
@@ -178,10 +183,11 @@ def telegram_webapp_user_id(init_data: str, bot_token: str) -> str:
 BOT_TOKEN = get_bot_token()
 
 ORDER_STATUS_TELEGRAM_MESSAGES = {
-    "accepted": "Buyurtmangiz qabul qilindi.",
-    "preparing": "Buyurtmangiz yig‘ilmoqda.",
-    "shipped": "Buyurtmangiz kuryerga topshirildi.",
-    "completed": "Buyurtmangiz yetkazildi.",
+    "accepted": "Buyurtmangiz #{order_id} qabul qilindi! Tez orada yetkazib beramiz.",
+    "preparing": "Buyurtmangiz #{order_id} yig‘ilmoqda.",
+    "shipped": "Buyurtmangiz #{order_id} kuryerga topshirildi.",
+    "completed": "Buyurtmangiz #{order_id} muvaffaqiyatli yakunlandi. Xaridingiz uchun rahmat!",
+    "cancelled": "Buyurtmangiz #{order_id} bekor qilindi.",
 }
 
 
@@ -215,14 +221,15 @@ async def notify_customer_order_status(
             order_id,
         )
         return False
-    message = ORDER_STATUS_TELEGRAM_MESSAGES.get(status)
-    if not message:
+    message_template = ORDER_STATUS_TELEGRAM_MESSAGES.get(status)
+    if not message_template:
         logger.error(
             "[telegram] Buyurtma #%s uchun noma’lum holat: %s.",
             order_id,
             status,
         )
         return False
+    message = message_template.format(order_id=order_id)
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
@@ -722,6 +729,18 @@ async def serve_css():
             status_code=404,
         )
     return FileResponse(path, media_type="text/css; charset=utf-8")
+
+@app.get("/api/config")
+async def api_config() -> dict[str, Any]:
+    return {
+        "ok": True,
+        "admin_username": ADMIN_TELEGRAM_USERNAME,
+        "bot_username": BOT_USERNAME,
+        "payment_card_number": PAYMENT_CARD_NUMBER,
+        "payment_card_holder": PAYMENT_CARD_HOLDER,
+    }
+
+
 
 
 @app.get("/")
@@ -1844,6 +1863,20 @@ async def api_create_order(order: dict[str, Any]) -> dict[str, Any]:
                     )
     else:
         logger.warning("[telegram] BOT_TOKEN bo‘sh; yangi buyurtma adminlarga yuborilmadi.")
+
+    if bot_token and telegram_user_id:
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                await client.post(
+                    f"https://api.telegram.org/bot{bot_token}/sendMessage",
+                    json={
+                        "chat_id": telegram_user_id,
+                        "text": f"📦 <b>Buyurtma #{order_id}</b>\nBuyurtmangiz #{order_id} qabul qilish uchun yuborildi. Admin tasdiqlashini kuting.",
+                        "parse_mode": "HTML",
+                    },
+                )
+        except Exception as exc:
+            logger.warning("[telegram] Yangi buyurtma #%s mijozga bildirishnoma yuborilmadi (%s).", order_id, type(exc).__name__)
 
     return {
         "ok": True,
