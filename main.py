@@ -759,10 +759,13 @@ async def api_upload_image(
     if ext not in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
         ext = ".jpg"
 
-    filename = f"{uuid.uuid4().hex}{ext}"
-    file_path = UPLOAD_DIR / filename
     content = await file.read()
-    file_path.write_bytes(content)
+    file_hash = hashlib.sha256(content).hexdigest()
+    filename = f"{file_hash}{ext}"
+    file_path = UPLOAD_DIR / filename
+
+    if not file_path.exists():
+        file_path.write_bytes(content)
 
     return {"ok": True, "url": f"/uploads/{filename}"}
 
@@ -1580,8 +1583,50 @@ async def api_delete_product(
 ) -> dict[str, Any]:
     require_admin_access_token(x_admin_access_token)
     with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        product = conn.execute(
+            "SELECT image_url, image_urls FROM products WHERE id = ?",
+            (product_id,),
+        ).fetchone()
+
+        images_to_check = set()
+        if product:
+            img_url = str(product["image_url"] or "").strip()
+            if img_url.startswith("/uploads/"):
+                images_to_check.add(img_url.removeprefix("/uploads/"))
+            
+            raw_urls = str(product["image_urls"] or "[]")
+            try:
+                parsed_urls = json.loads(raw_urls)
+                if isinstance(parsed_urls, list):
+                    for u in parsed_urls:
+                        u_str = str(u or "").strip()
+                        if u_str.startswith("/uploads/"):
+                            images_to_check.add(u_str.removeprefix("/uploads/"))
+            except Exception:
+                pass
+
         conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
         conn.commit()
+
+        for filename in images_to_check:
+            if not filename:
+                continue
+            used_count = conn.execute(
+                """
+                SELECT COUNT(*) FROM products 
+                WHERE image_url = ? OR image_urls LIKE ?
+                """,
+                (f"/uploads/{filename}", f'%"{filename}"%')
+            ).fetchone()[0]
+
+            if used_count == 0:
+                target_file = UPLOAD_DIR / filename
+                try:
+                    target_file.unlink(missing_ok=True)
+                except Exception:
+                    pass
+
     return {"ok": True}
 
 
