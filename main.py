@@ -10,7 +10,8 @@ import sqlite3
 import time
 import uuid
 from contextvars import ContextVar
-from html import escape as html_escape
+from io import BytesIO
+from PIL import Image, ImageOps
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
@@ -760,12 +761,32 @@ async def api_upload_image(
         ext = ".jpg"
 
     content = await file.read()
-    file_hash = hashlib.sha256(content).hexdigest()
-    filename = f"{file_hash}{ext}"
+    final_content = content
+    final_ext = ext
+
+    try:
+        with Image.open(BytesIO(content)) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.width > 1200 or img.height > 1200:
+                img.thumbnail((1200, 1200))
+            if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+                img = img.convert("RGBA")
+            else:
+                img = img.convert("RGB")
+            
+            output = BytesIO()
+            img.save(output, format="WEBP", quality=82, method=6)
+            final_content = output.getvalue()
+            final_ext = ".webp"
+    except Exception:
+        pass
+
+    file_hash = hashlib.sha256(final_content).hexdigest()
+    filename = f"{file_hash}{final_ext}"
     file_path = UPLOAD_DIR / filename
 
     if not file_path.exists():
-        file_path.write_bytes(content)
+        file_path.write_bytes(final_content)
 
     return {"ok": True, "url": f"/uploads/{filename}"}
 
