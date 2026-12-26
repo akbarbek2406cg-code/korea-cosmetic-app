@@ -1,15 +1,21 @@
-import asyncio
 import logging
 from aiogram import Bot, Dispatcher, F, types
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.filters import Command, CommandStart
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-from config import BOT_TOKEN, WEBAPP_URL, ADMIN_ID, ADMIN_NAME, ORDER_GROUP_ID
+from config import (
+    ADMIN_ID,
+    ADMIN_NAME,
+    BOT_API_PROXY,
+    BOT_TOKEN,
+    ORDER_GROUP_ID,
+    WEBAPP_URL,
+)
 from database import (
     accept_order,
     get_admins,
     get_order_by_id,
-    init_db,
     register_bot_user,
     deactivate_bot_user,
     update_order_status,
@@ -17,8 +23,23 @@ from database import (
 
 logging.basicConfig(level=logging.INFO)
 
-bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
+_bot: Bot | None = None
+
+
+def get_bot() -> Bot:
+    global _bot
+    token = BOT_TOKEN.strip()
+    if not token or token.casefold() in {
+        "sizning_bot_tokeningiz",
+        "your_bot_token",
+        "your_bot_token_here",
+    }:
+        raise RuntimeError("BOT_TOKEN serverda sozlanmagan.")
+    if _bot is None:
+        session = AiohttpSession(proxy=BOT_API_PROXY or None)
+        _bot = Bot(token=token, session=session)
+    return _bot
 
 
 async def notify_admins(text: str):
@@ -30,7 +51,7 @@ async def notify_admins(text: str):
         recipients.add(int(ORDER_GROUP_ID))
     for chat_id in recipients:
         try:
-            await bot.send_message(chat_id, text, parse_mode="HTML")
+            await get_bot().send_message(chat_id, text, parse_mode="HTML")
         except Exception as e:
             logging.error(f"Admin xabar yuborishda xatolik ({chat_id}): {e}")
 
@@ -70,7 +91,7 @@ async def notify_admins_with_button(order: dict):
 
     for chat_id in recipients:
         try:
-            await bot.send_message(chat_id, text, reply_markup=keyboard, parse_mode="HTML")
+            await get_bot().send_message(chat_id, text, reply_markup=keyboard, parse_mode="HTML")
         except Exception as exc:
             logging.error(f"Yangi buyurtma xabari yuborilmadi ({chat_id}): {exc}")
 
@@ -206,12 +227,3 @@ async def cancel_order_callback(callback: types.CallbackQuery):
         f"Mijoz: {order.get('user_name') or 'Mehmon'} ({order.get('phone')})"
     )
     await callback.answer("Buyurtma bekor qilindi.")
-
-
-async def main():
-    await init_db()
-    await dp.start_polling(bot)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())

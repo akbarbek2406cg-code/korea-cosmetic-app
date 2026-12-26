@@ -251,7 +251,7 @@
         </span>
         <span>Savatcha</span>
       </button>
-      <button class="nav-item hidden" id="navAdmin" type="button">
+      <button class="nav-item hidden" id="navAdmin" type="button" style="display: none;">
         <span class="nav-icon" aria-hidden="true">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="8" r="3.5"></circle>
@@ -510,14 +510,35 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
   <script>
-    const PAYMENT_CARD_NUMBER = "8600 0000 0000 0000";
-    const PAYMENT_CARD_OWNER = "AKBARBEK XUDOYNAZAROV";
-    const ADMIN_TELEGRAM_USERNAME = ""; // Keyinchalik @ siz username yoziladi
+    let PAYMENT_CARD_NUMBER = "8600 0000 0000 0000";
+    let PAYMENT_CARD_OWNER = "AKBARBEK XUDOYNAZAROV";
+    let ADMIN_TELEGRAM_USERNAME = ""; // Keyinchalik @ siz username yoziladi
+    let BOT_USERNAME = "";
     const tg = window.Telegram?.WebApp;
-    const BOT_USERNAME = "";
     if (tg) {
       try { tg.ready(); tg.expand(); } catch (e) {}
     }
+
+    async function loadAppConfig() {
+      try {
+        const res = await fetch("/api/config", { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.payment_card_number) PAYMENT_CARD_NUMBER = data.payment_card_number;
+          if (data.payment_card_holder) PAYMENT_CARD_OWNER = data.payment_card_holder;
+          if (data.admin_username) ADMIN_TELEGRAM_USERNAME = data.admin_username;
+          if (data.bot_username) BOT_USERNAME = data.bot_username;
+
+          const cardNumEl = document.getElementById("mobilePaymentCardNumber");
+          const cardOwnerEl = document.getElementById("mobilePaymentCardOwner");
+          if (cardNumEl) cardNumEl.textContent = PAYMENT_CARD_NUMBER;
+          if (cardOwnerEl) cardOwnerEl.textContent = PAYMENT_CARD_OWNER;
+        }
+      } catch (err) {
+        console.warn("Konfiguratsiyani yuklab bo‘lmadi:", err);
+      }
+    }
+    loadAppConfig();
 
     function escHtml(value) {
       return String(value ?? "")
@@ -1542,8 +1563,10 @@
 
     async function setupAdminButton() {
       const adminButton = document.getElementById("navAdmin");
+      if (!adminButton) return;
+      adminButton.style.display = "none";
       try {
-        const res = await fetch("/api/admin/visibility", {
+        const res = await fetch("/api/admin/check", {
           headers: tg?.initData ? { "X-Telegram-Init-Data": tg.initData } : {},
           cache: "no-store",
         });
@@ -1551,6 +1574,7 @@
         const data = await res.json();
         if (data.is_admin !== true) return;
 
+        adminButton.style.display = "";
         adminButton.classList.remove("hidden");
         adminButton.onclick = () => window.location.assign("/admin");
       } catch (err) {

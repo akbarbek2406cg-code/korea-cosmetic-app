@@ -620,13 +620,29 @@ def _find_file(candidates: list[Path]) -> Path | None:
     return None
 
 
-def require_admin_access_token(access_token: str | None) -> str:
+def require_admin_access_token(access_token: str | None, request: Request | None = None) -> str:
     if not access_token and _local_admin_request.get():
         return TEMPORARY_ADMIN_ID
+
+    if request is not None:
+        init_data = request.headers.get("x-telegram-init-data") or request.headers.get("X-Telegram-Init-Data")
+        if init_data:
+            telegram_id = telegram_webapp_user_id(init_data, get_bot_token())
+            if telegram_id:
+                if telegram_id == str(SUPER_ADMIN_ID):
+                    return telegram_id
+                with sqlite3.connect(DB_PATH) as conn:
+                    is_db_admin = conn.execute(
+                        "SELECT 1 FROM admins WHERE telegram_id = ?",
+                        (telegram_id,),
+                    ).fetchone() is not None
+                if is_db_admin:
+                    return telegram_id
+
     if not ADMIN_ACCESS_TOKEN:
         raise HTTPException(
-            status_code=503,
-            detail="ADMIN_ACCESS_TOKEN serverda sozlanmagan.",
+            status_code=403,
+            detail="Admin huquqi yo‘q (ADMIN_ACCESS_TOKEN sozlanmagan va Telegram initData mos emas).",
         )
     if len(ADMIN_ACCESS_TOKEN) < 32:
         raise HTTPException(
@@ -637,7 +653,7 @@ def require_admin_access_token(access_token: str | None) -> str:
         access_token.strip().encode("utf-8"),
         ADMIN_ACCESS_TOKEN.encode("utf-8"),
     ):
-        raise HTTPException(status_code=401, detail="Admin paroli noto‘g‘ri.")
+        raise HTTPException(status_code=403, detail="403 Forbidden: Admin ruxsati berilmagan.")
     return TEMPORARY_ADMIN_ID
 
 
@@ -655,6 +671,28 @@ async def api_admin_me(
         "name": "Vaqtinchalik admin",
         "auth_method": "local" if _local_admin_request.get() else "password",
     }
+
+
+@app.get("/api/admin/check")
+async def api_admin_check(
+    x_telegram_init_data: str | None = Header(default=None),
+) -> dict[str, Any]:
+    telegram_id = telegram_webapp_user_id(
+        x_telegram_init_data or "",
+        get_bot_token(),
+    )
+    if not telegram_id:
+        return {"user_id": None, "is_admin": _local_admin_request.get()}
+    if telegram_id == str(SUPER_ADMIN_ID):
+        return {"user_id": telegram_id, "is_admin": True}
+
+    with sqlite3.connect(DB_PATH) as conn:
+        is_admin = conn.execute(
+            "SELECT 1 FROM admins WHERE telegram_id = ?",
+            (telegram_id,),
+        ).fetchone() is not None
+    return {"user_id": telegram_id, "is_admin": is_admin}
+
 
 
 @app.get("/api/admin/visibility")
@@ -739,6 +777,8 @@ async def api_config() -> dict[str, Any]:
         "payment_card_number": PAYMENT_CARD_NUMBER,
         "payment_card_holder": PAYMENT_CARD_HOLDER,
     }
+
+
 
 
 

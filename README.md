@@ -58,3 +58,69 @@ serverni qayta ishga tushirish shart emas. Token bo‘sh yoki yaroqsiz bo‘lsa,
 amali davom etadi va sabab server terminaliga yoziladi. Xabar olishi uchun mijoz
 Telegram botda `/start` bosgan bo‘lishi va buyurtmani Telegram Mini App orqali yuborishi
 kerak; token yo‘q paytda oldin yaratilgan buyurtmalarga mijoz Telegram ID biriktirilmaydi.
+
+## PythonAnywhere (Webhook + WSGI)
+
+Bot polling ishlatmaydi: Telegram update’lari `/telegram/webhook` manziliga yuboriladi.
+FastAPI ASGI ilovasini odatiy PythonAnywhere WSGI Web App ichida ishlatish uchun
+`wsgi.py` `a2wsgi` adapteridan foydalanadi. PythonAnywhere Web tabidagi virtualenv
+`requirements.txt` bilan yaratilgan muhitga qarasin. WSGI konfiguratsiya faylida loyihaning
+papkasini `sys.path` ga qo‘shib, `from wsgi import application` deb import qiling.
+
+Loyiha papkasida `.env` yarating (secret qiymatlarni repozitoriyga commit qilmang).
+Misollardagi `<...>` qiymatlarni o‘zingiznikiga almashtiring:
+
+```dotenv
+BOT_TOKEN=<Telegram bot token>
+WEBAPP_URL=https://<username>.pythonanywhere.com
+WEBHOOK_SECRET=<tasodifiy 32+ belgili qiymat>
+BOT_API_PROXY=http://proxy.server:3128
+DB_NAME=/home/<username>/shop.db
+ADMIN_ACCESS_TOKEN=<tasodifiy 32+ belgili qiymat>
+```
+
+PythonAnywhere bepul tarifida SQLite faylini `/tmp` emas, `/home/<username>/shop.db`
+kabi uy papkasida saqlang va mavjud `shop.db` faylini PythonAnywhere Files sahifasi orqali
+shu manzilga yuklang. `BOT_API_PROXY` aiogram’ning HTTP mijozini PythonAnywhere bepul
+tarifidagi outbound proxy orqali Telegram API’ga ulaydi.
+
+PythonAnywhere Bash konsolida loyihani o‘rnating:
+
+```bash
+cd ~/korea-cosmetic-app
+mkvirtualenv --python=python3.11 korea-cosmetic-app
+pip install -r requirements.txt
+```
+
+Web tabida manual WSGI konfiguratsiyasini tanlang, virtualenv sifatida
+`/home/<username>/.virtualenvs/korea-cosmetic-app` ni belgilang va quyidagi kodni
+PythonAnywhere yaratgan WSGI konfiguratsiya fayliga qo‘ying (username va loyiha papkasini
+o‘zingiznikiga moslang):
+
+```python
+import sys
+
+project_home = "/home/<username>/korea-cosmetic-app"
+if project_home not in sys.path:
+    sys.path.insert(0, project_home)
+
+from wsgi import application
+```
+
+Web tabida **Reload** tugmasini bosing va
+`https://<username>.pythonanywhere.com/` saytini ochib tekshiring. Agar avval polling
+jarayoni ishlagan bo‘lsa, uni to‘xtating. Webhook'ni Telegram API'ning `setWebhook`
+metodi orqali ulang; quyidagi buyruq `.env` dagi `BOT_TOKEN` va
+`WEBHOOK_SECRET` ni shell muhitiga vaqtincha yuklaydi:
+
+```bash
+set -a && . ./.env && set +a
+curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" \
+  --data-urlencode "url=${WEBAPP_URL}/telegram/webhook" \
+  --data-urlencode "secret_token=${WEBHOOK_SECRET}"
+```
+
+PythonAnywhere bepul Web App polling yoki alohida background process talab qilmaydi,
+ammo bepul tarifning CPU va bir oylik amal qilish cheklovlari saqlanadi. FastAPI'ning
+PythonAnywhere'dagi rasmiy ASGI usuli experimental; yuqoridagi WSGI adapter odatiy
+WSGI Web App uchun variant hisoblanadi.
