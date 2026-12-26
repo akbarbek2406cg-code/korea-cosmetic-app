@@ -8,6 +8,8 @@ shop.db-wal
 shop.db-shm
 backup_before_clean.db
 static/uploads/
+webapp/uploads/
 .vscode/
 .claude/
+
 
