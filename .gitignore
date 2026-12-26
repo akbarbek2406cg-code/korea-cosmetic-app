@@ -1,1 +1,13 @@
 .env
+__pycache__/
+*.pyc
+.venv/
+.venv-1/
+shop.db
+shop.db-wal
+shop.db-shm
+backup_before_clean.db
+static/uploads/
+.vscode/
+.claude/
+
