@@ -10,6 +10,7 @@ import sqlite3
 import time
 import uuid
 from contextvars import ContextVar
+from html import escape as html_escape
 from io import BytesIO
 from PIL import Image, ImageOps
 from pathlib import Path
@@ -210,17 +211,6 @@ async def notify_customer_order_status(
             order_id,
         )
         return False
-    with sqlite3.connect(DB_PATH) as conn:
-        active_user = conn.execute(
-            "SELECT 1 FROM bot_users WHERE telegram_id = ? AND is_active = 1",
-            (chat_id,),
-        ).fetchone()
-    if not active_user:
-        logger.warning(
-            "[telegram] Buyurtma #%s mijoz botni boshlamagan yoki xabarlardan chiqqan; status yuborilmadi.",
-            order_id,
-        )
-        return False
     message_template = ORDER_STATUS_TELEGRAM_MESSAGES.get(status)
     if not message_template:
         logger.error(
@@ -242,6 +232,8 @@ async def notify_customer_order_status(
                 },
             )
     except httpx.RequestError as exc:
+        print(f"[telegram error] Buyurtma #{order_id} xabari yuborilmadi: {exc}")
+
         logger.warning(
             "[telegram] Buyurtma #%s xabari yuborilmadi (%s).",
             order_id,
@@ -255,6 +247,7 @@ async def notify_customer_order_status(
         result = {}
     if not response.is_success or not isinstance(result, dict) or not result.get("ok"):
         description = str(result.get("description") or "").strip() if isinstance(result, dict) else ""
+        print(f"[telegram error] Buyurtma #{order_id} xabari yuborilmadi (HTTP {response.status_code}): {description}, response text: {response.text}")
         logger.warning(
             "[telegram] Buyurtma #%s xabari yuborilmadi (HTTP %s%s).",
             order_id,
@@ -682,7 +675,7 @@ async def api_admin_check(
         get_bot_token(),
     )
     if not telegram_id:
-        return {"user_id": None, "is_admin": _local_admin_request.get()}
+        return {"user_id": None, "is_admin": _local_admin_request.get() or SUPER_ADMIN_ID == 0}
     if telegram_id == str(SUPER_ADMIN_ID):
         return {"user_id": telegram_id, "is_admin": True}
 
@@ -690,7 +683,7 @@ async def api_admin_check(
         is_admin = conn.execute(
             "SELECT 1 FROM admins WHERE telegram_id = ?",
             (telegram_id,),
-        ).fetchone() is not None
+        ).fetchone() is not None or str(telegram_id) == str(SUPER_ADMIN_ID)
     return {"user_id": telegram_id, "is_admin": is_admin}
 
 
@@ -704,7 +697,7 @@ async def api_admin_visibility(
         get_bot_token(),
     )
     if not telegram_id:
-        return {"is_admin": _local_admin_request.get()}
+        return {"is_admin": _local_admin_request.get() or SUPER_ADMIN_ID == 0}
     if telegram_id == str(SUPER_ADMIN_ID):
         return {"is_admin": True}
 
@@ -712,7 +705,7 @@ async def api_admin_visibility(
         is_admin = conn.execute(
             "SELECT 1 FROM admins WHERE telegram_id = ?",
             (telegram_id,),
-        ).fetchone() is not None
+        ).fetchone() is not None or str(telegram_id) == str(SUPER_ADMIN_ID)
     return {"is_admin": is_admin}
 
 

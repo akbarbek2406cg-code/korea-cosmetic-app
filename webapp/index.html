@@ -1576,6 +1576,7 @@
 
         adminButton.style.display = "";
         adminButton.classList.remove("hidden");
+        adminButton.removeAttribute("style");
         adminButton.onclick = () => window.location.assign("/admin");
       } catch (err) {
         console.warn("Admin tugmasi uchun ruxsatni tekshirishda xatolik:", err);

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.client.session.aiohttp import AiohttpSession
@@ -227,3 +228,8 @@ async def cancel_order_callback(callback: types.CallbackQuery):
         f"Mijoz: {order.get('user_name') or 'Mehmon'} ({order.get('phone')})"
     )
     await callback.answer("Buyurtma bekor qilindi.")
+
+
+if __name__ == "__main__":
+    bot = get_bot()
+    asyncio.run(dp.start_polling(bot))

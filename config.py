@@ -8,7 +8,7 @@ load_dotenv(BASE_DIR / ".env")
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-ADMIN_ID = int(os.getenv("ADMIN_ID", "8745716049"))
+ADMIN_ID = int(os.getenv("ADMIN_ID", "9163475186"))
 ADMIN_NAME = os.getenv("ADMIN_NAME", "Bosh admin")
 ORDER_GROUP_ID = os.getenv("ORDER_GROUP_ID", "").strip()
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://localhost:8000").strip()
